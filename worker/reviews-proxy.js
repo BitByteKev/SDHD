@@ -68,6 +68,9 @@ export default {
     if (request.method === 'OPTIONS') {
       return new Response(null, { headers: CORS });
     }
+    if (request.method !== 'GET') {
+      return new Response(null, { status: 405, headers: { ...CORS, Allow: 'GET, OPTIONS' } });
+    }
     let payload = await env.REVIEWS_KV.get(KV_KEY);
     if (!payload) {
       try {

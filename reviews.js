@@ -41,14 +41,15 @@
     .then(function (r) { if (!r.ok) throw new Error('bad'); return r.json(); })
     .then(function (data) {
       if (!data || !data.reviews || !data.reviews.length) { fallback(); return; }
-      var maps = data.mapsUri || googleUrl;
+      var maps = googleUrl;
+      var total = Number.isSafeInteger(data.total) && data.total >= 0 ? data.total : 0;
 
       var header =
         '<div class="gr-header">' +
         '<span class="gr-avg">' + (data.rating || 0).toFixed(1) + '</span>' +
         '<span class="gr-stars">' + stars(data.rating) + '</span>' +
         '<a class="gr-count" href="' + escapeHtml(maps) + '" target="_blank" ' +
-        'rel="noopener">' + (data.total || 0) + ' Google reviews →</a>' +
+        'rel="noopener">' + total + ' Google reviews →</a>' +
         '</div>';
 
       var cards = data.reviews.map(function (rev, i) {
@@ -70,19 +71,19 @@
       el.innerHTML = header + '<div class="gr-grid">' + cards + '</div>';
 
       var strip = document.getElementById('reviewStrip');
-      if (strip && data.rating && data.total) {
+      if (strip && data.rating && total) {
         var q = (data.reviews[0] && data.reviews[0].text) || '';
         if (q.length > 140) q = q.slice(0, 137).replace(/\s+\S*$/, '') + '…';
         strip.innerHTML =
           '<div class="review-strip-stars"><span class="gr-stars">' + stars(data.rating) + '</span>' +
           '<strong>' + (data.rating || 0).toFixed(1) + '</strong> · ' +
-          '<a href="/reviews/">' + (data.total || 0) + ' Google reviews</a></div>' +
+          '<a href="/reviews/">' + total + ' Google reviews</a></div>' +
           (q ? '<p class="review-strip-quote">“' + escapeHtml(q) + '”' +
             (data.reviews[0].name ? ' <span class="review-strip-name">— ' + escapeHtml(data.reviews[0].name) + '</span>' : '') +
             '</p>' : '');
       }
 
-      if (data.rating && data.total) {
+      if (data.rating && total) {
         var ld = document.createElement('script');
         ld.type = 'application/ld+json';
         ld.text = JSON.stringify({
@@ -96,7 +97,7 @@
             'ratingValue': data.rating,
             'bestRating': 5,
             'worstRating': 1,
-            'ratingCount': data.total
+            'ratingCount': total
           }
         });
         document.head.appendChild(ld);
