@@ -3101,8 +3101,63 @@ a.service-card:hover {
 .refresh-card h3{margin:16px 0;font-size:1.4rem;color:#fff}
 .refresh-card p,.pricing-explanation{color:#ccc;line-height:1.7}
 .refresh-card ul{padding-left:20px;margin-top:20px}.refresh-card li{margin:12px 0}.refresh-card a,.refresh-link a:not(.btn),.crew-intro a{color:#75FF33}
-.refresh-card .refresh-price{font-size:2rem;font-weight:800;color:#75FF33}
-.load-meter{height:34px;border:2px solid #aaa;border-radius:4px;padding:3px;max-width:200px}.load-meter i{display:block;height:100%;background:#75FF33}
+.pickup-guide {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 3vw, 28px);
+  max-width: 920px;
+  margin: 0 auto;
+}
+.pickup-guide figure {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: #fff;
+}
+.pickup-picture { position: relative; }
+.pickup-picture img { width: 100%; height: auto; }
+/* Both illustrations use the same side view and scale. */
+.pickup-picture::after {
+  content: "";
+  position: absolute;
+  top: 25.5%;
+  left: 46%;
+  right: 9%;
+  border-top: 3px dashed var(--color-accent);
+  filter: drop-shadow(0 1px 1px #141414);
+}
+.pickup-guide figcaption {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: clamp(14px, 2.4vw, 26px);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+.pickup-guide h3 { font-size: clamp(1.1rem, 2.2vw, 1.5rem); line-height: 1.25; }
+.pickup-guide strong {
+  margin-inline-start: auto;
+  color: var(--color-primary-dark);
+  font: 700 clamp(1.05rem, 2.2vw, 1.5rem)/1.25 var(--font-heading);
+}
+.pickup-guide figcaption p { flex-basis: 100%; margin-top: 5px; line-height: 1.5; }
+.pickup-minimum {
+  max-width: 920px;
+  margin: 18px auto 0;
+  padding: 12px 0;
+  border-block: 1px solid var(--color-border);
+}
+.pickup-minimum strong { display: inline-block; margin-inline-end: 8px; }
+.pickup-guide-link { display: inline-block; margin-top: 12px; color: var(--color-primary-dark); text-decoration: underline; }
+.pickup-table-image { width: min(100%, 12rem); height: auto; margin-bottom: 6px; }
+@media (max-width: 640px) {
+  .pickup-guide figcaption { display: block; }
+  .pickup-guide strong { display: block; margin-top: 4px; }
+}
+@media (max-width: 430px) {
+  .pickup-guide { grid-template-columns: 1fr; }
+}
 .pricing-explanation{max-width:850px;margin:28px auto 0}.refresh-link{text-align:center;margin-top:28px}
 .result-pair{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:850px;margin:auto}.result-pair figure{margin:0;overflow:hidden;border-radius:12px;background:#222}.result-pair img{width:100%;height:auto;display:block;aspect-ratio:3/4;object-fit:cover}.result-pair figcaption{padding:18px;color:#fff}
 .crew-intro{display:grid;grid-template-columns:1fr 1.5fr;align-items:center;gap:48px}.crew-intro img{width:100%;max-height:420px;object-fit:cover;border-radius:12px}.crew-intro h2{font-size:clamp(1.8rem,4vw,2.8rem);margin:12px 0}.crew-intro p{margin:18px 0;line-height:1.7}
