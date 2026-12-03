@@ -589,10 +589,28 @@
 
   <section class="section section-alt" id="recent-work" aria-label="Real job results">
     <div class="container">
-      <div class="section-header"><span class="section-label">See the difference</span><h2>From piled up to cleared out.</h2><p>A real cleanup from our gallery. The same space, before and after our crew’s work.</p></div>
-      <div class="result-pair">
-        <figure><img src="before.webp" alt="Property before cleanup, with piled junk and debris" width="1200" height="1600" loading="lazy" /><figcaption>Before · Junk and debris awaiting removal</figcaption></figure>
-        <figure><img src="after.webp" alt="The same property after junk and debris removal" width="1200" height="1600" loading="lazy" /><figcaption>After · Debris removed and space cleared</figcaption></figure>
+      <div class="section-header"><span class="section-label">See the difference</span><h2>From piled up to cleared out.</h2><p>A real cleanup from our gallery. Drag the slider or use the arrow keys to compare before and after.</p></div>
+      <div class="ba-slider" id="baSlider" role="slider" tabindex="0"
+           aria-label="Before and after comparison slider"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <picture class="ba-img ba-before">
+          <source srcset="before.webp" type="image/webp" />
+          <img src="before-1600.jpg" alt="Before — pile of junk and debris in San Diego property" loading="lazy" decoding="async" width="1200" height="1600" draggable="false" />
+        </picture>
+        <div class="ba-after-wrap" id="baAfterWrap">
+          <picture class="ba-img ba-after">
+            <source srcset="after.webp" type="image/webp" />
+            <img src="after-1600.jpg" alt="After — same area fully cleaned by San Diego Hauling and Demo" loading="lazy" decoding="async" width="1200" height="1600" draggable="false" />
+          </picture>
+        </div>
+        <span class="ba-label ba-label-before" aria-hidden="true">Before</span>
+        <span class="ba-label ba-label-after" aria-hidden="true">After</span>
+        <div class="ba-divider" id="baDivider" aria-hidden="true">
+          <span class="ba-handle">
+            <span class="ba-arrow ba-arrow-left">&#10094;</span>
+            <span class="ba-arrow ba-arrow-right">&#10095;</span>
+          </span>
+        </div>
       </div>
       <p class="refresh-link"><a href="/gallery/">Explore our job photos and fleet →</a></p>
     </div>
