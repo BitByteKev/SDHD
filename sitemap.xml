@@ -97,12 +97,19 @@
 
   <url>
     <loc>https://sdhaulinganddemo.com/blog/</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <!-- ================== TIER 4: BLOG POSTS ================== -->
+  <url>
+    <loc>https://sdhaulinganddemo.com/blog/apartment-cleanouts-san-diego-property-managers/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
   <url>
     <loc>https://sdhaulinganddemo.com/blog/refrigerator-removal-san-diego-guide/</loc>
     <lastmod>2026-09-08</lastmod>
