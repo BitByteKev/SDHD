@@ -50,13 +50,14 @@ window.addEventListener('scroll', () => {
 // ---- Mobile hamburger menu ----
 const hamburger = document.getElementById('hamburger');
 const navLinks = document.getElementById('navLinks');
+const menuBreakpoint = window.matchMedia('(max-width: 1120px)');
 
 function setMenu(open) {
   hamburger.classList.toggle('active', open);
   navLinks.classList.toggle('open', open);
   hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
   document.body.style.overflow = open ? 'hidden' : '';
-  navLinks.inert = !open && window.matchMedia('(max-width: 768px)').matches;
+  navLinks.inert = !open && menuBreakpoint.matches;
 }
 
 hamburger.addEventListener('click', () => {
@@ -69,7 +70,6 @@ navLinks.querySelectorAll('a').forEach(link => {
 });
 
 // Keep the closed mobile menu out of keyboard navigation, including on resize.
-const menuBreakpoint = window.matchMedia('(max-width: 768px)');
 function syncMenuBreakpoint() { setMenu(false); }
 menuBreakpoint.addEventListener('change', syncMenuBreakpoint);
 syncMenuBreakpoint();
