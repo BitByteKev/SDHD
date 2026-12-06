@@ -15,40 +15,100 @@ const TIERS = {
 const TRUCK_HEIGHT = 3.2;
 const TRUCK_WIDTH = TRUCK_HEIGHT * TRUCK_ASPECT;
 
-// Bed outline measured off the truck photograph: local x runs from the
-// headboard to the tailgate, local y is the deck height at that point.
-const BED_FRONT_X = 1.06;
-const BED_REAR_X = 2.82;
+/* The truck is a photograph of a flatbed seen almost edge-on, so the deck is
+ * only a thin band of pixels. Cargo is therefore laid out in *photo*
+ * coordinates — bx along the bed, by across its width — and each item is
+ * pushed along the view ray. Moving along that ray leaves an item's projected
+ * position untouched, so the base of every box stays welded to the deck while
+ * the load still gets real depth ordering in the scene.
+ */
+const BED_U = [0.695, 0.955];        // headboard → tailgate, in photo u
+const DECK_FAR_V = [0.358, 0.381];   // far edge of the deck surface
+const DECK_NEAR_V = [0.457, 0.492];  // near edge (lips over the side skirt)
 
-function bedY(x) {
-  const t = clamp((x - BED_FRONT_X) / (BED_REAR_X - BED_FRONT_X), 0, 1);
-  return 1.58 - t * 0.08;
-}
-
-// What gets loaded, in order. The first slot is what "single item" shows.
+// What gets loaded: three items per column, column by column from the
+// headboard back, so a half load reads as a heap against the headboard.
 const CARGO_ORDER = [
-  'mattress', 'box', 'bag', 'cardboard', 'tire', 'can',
-  'plank', 'box', 'bag', 'tarp', 'cardboard', 'tire',
-  'box', 'bag', 'can', 'plank', 'box', 'bag',
+  'sofa', 'box', 'bag',
+  'cardboard', 'bag', 'can',
+  'tire', 'box', 'bag',
+  'plank', 'bag', 'box',
+  'cardboard', 'bag', 'tire',
+  'box', 'tarp', 'can',
 ];
 
-/* How the bed fills: rear-most rows first, like a crew working from the
- * tailgate forward, then the second and third layer stacked on top. */
+const COLUMN_BX = [0.2, 0.34, 0.48, 0.62, 0.77, 0.92];
+// The deck is almost edge-on, so `by` stays in the near half of the band:
+// junk parked on the far edge reads as hovering over the empty bed.
+const COLUMN_BY = [0.9, 0.74, 0.92, 0.72, 0.86, 0.78];
+const COLUMN_STACK = 3;
+
+/** Photo coordinate on the deck surface → position on the truck quad. */
+function bedPoint(bx, by, out) {
+  const u = BED_U[0] + (BED_U[1] - BED_U[0]) * bx;
+  const far = DECK_FAR_V[0] + (DECK_FAR_V[1] - DECK_FAR_V[0]) * bx;
+  const near = DECK_NEAR_V[0] + (DECK_NEAR_V[1] - DECK_NEAR_V[0]) * bx;
+  const v = far + (near - far) * by;
+  return out.set((u - 0.5) * TRUCK_WIDTH, (1 - v) * TRUCK_HEIGHT, 0);
+}
+
+/* How the bed fills: a full row across the deck, then the second row stacked
+ * on the first, then the third. Slots are numbered layer-major so a partial
+ * tier never shows an item resting on thin air. */
 function buildSlots() {
   const slots = [];
-  const layers = [
-    { yOff: 0.0, z: 0.06, xs: [2.2, 2.56, 1.86, 2.7, 1.5, 1.2] },
-    { yOff: 0.22, z: 0.12, xs: [2.62, 2.28, 1.94, 1.6, 1.28] },
-    { yOff: 0.4, z: 0.18, xs: [2.48, 2.12, 1.76, 1.4] },
-  ];
-  for (const layer of layers) {
-    for (const x of layer.xs) {
-      slots.push({ x, yOff: layer.yOff, z: layer.z });
-      if (slots.length >= CARGO_ORDER.length) break;
+  let index = 0;
+
+  COLUMN_BX.forEach((bx, column) => {
+    let stack = 0;
+    for (let level = 0; level < COLUMN_STACK; level += 1) {
+      const type = JUNK_TYPE_BY_NAME[CARGO_ORDER[index % CARGO_ORDER.length]];
+      if (!type) return;
+
+      // Deterministic wobble so the pile looks handled, not extruded.
+      const jitter = Math.sin((index + 1) * 12.9898) * 0.5 + 0.5;
+      // Sized against the bed in the photograph, not against the truck: the
+      // deck is foreshortened, so a 0.5-wide box would swallow a third of it.
+      const scale = 0.38 + jitter * 0.1;
+      const height = (type.size / type.aspect) * scale;
+      // Stacks lean back slightly, and each column sits a little further back
+      // than the one in front of it, like a heap thrown onto the deck.
+      const by = clamp(COLUMN_BY[column] + (1 - level) * 0.05, 0.06, 0.97);
+
+      slots[index] = {
+        type,
+        scale,
+        bx: bx + (jitter - 0.5) * 0.035,
+        by,
+        stack,
+        height,
+        // Depth along the view ray: items toward the front of the bed sit
+        // closer to the camera, so they draw over the ones behind them.
+        depth: 0.05 + by * 0.2,
+      };
+      stack += height * 0.86;
+      index += 1;
     }
-    if (slots.length >= CARGO_ORDER.length) break;
-  }
+  });
   return slots;
+}
+
+/** Soft contact shadow so each item bites into the deck below it. */
+let shadowTexture = null;
+function getShadowTexture() {
+  if (shadowTexture) return shadowTexture;
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 64;
+  const ctx = canvas.getContext('2d');
+  const grad = ctx.createRadialGradient(64, 32, 2, 64, 32, 62);
+  grad.addColorStop(0, 'rgba(0,0,0,0.55)');
+  grad.addColorStop(0.55, 'rgba(0,0,0,0.28)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 128, 64);
+  shadowTexture = new THREE.CanvasTexture(canvas);
+  return shadowTexture;
 }
 
 /**
@@ -74,6 +134,11 @@ export class LoadBuilder {
     this.cameraQuat = new THREE.Quaternion();
     this.truckQuatInv = new THREE.Quaternion();
     this.rollQuat = new THREE.Quaternion();
+    this.camLocal = new THREE.Vector3();
+    this.upLocal = new THREE.Vector3(0, 1, 0);
+    this.base = new THREE.Vector3();
+    this.aim = new THREE.Vector3();
+    this.truckInv = new THREE.Matrix4();
 
     this.init();
     window.__loadBuilder = this;
@@ -218,27 +283,36 @@ export class LoadBuilder {
       };
     })();
 
+    const shadowGeo = new THREE.PlaneGeometry(1, 0.34);
+    const shadowMat = new THREE.MeshBasicMaterial({
+      map: getShadowTexture(),
+      transparent: true,
+      depthWrite: false,
+      color: 0x000000,
+    });
+
     slots.forEach((slot, i) => {
-      const name = CARGO_ORDER[i % CARGO_ORDER.length];
-      const type = JUNK_TYPE_BY_NAME[name];
-      if (!type) return;
+      const mesh = createPropMesh(slot.type, slot.scale);
+      const width = slot.type.size * slot.scale;
 
-      const scale = 0.48 + rng() * 0.1;
-      const mesh = createPropMesh(type, scale);
-      const height = (type.size / type.aspect) * scale;
-
-      mesh.position.set(
-        slot.x + (rng() - 0.5) * 0.08,
-        bedY(slot.x) + slot.yOff + height / 2,
-        slot.z,
-      );
-      mesh.rotation.z = (rng() - 0.5) * 0.14;
+      mesh.renderOrder = 2;
       mesh.visible = false;
-      mesh.userData.target = mesh.position.clone();
-      mesh.userData.roll = mesh.rotation.z;
+      mesh.userData.bed = slot;
+      mesh.userData.baseScale = width;
+      mesh.userData.width = width;
+      mesh.userData.roll = (rng() - 0.5) * 0.16;
       mesh.userData.drop = 1.2 + rng() * 1.4;
       mesh.userData.delay = i * 0.045;
+
+      // Shadow lives in the truck group, not on the item, so it stays pinned
+      // to the deck while the item is still falling into place.
+      const shadow = new THREE.Mesh(shadowGeo, shadowMat);
+      shadow.visible = false;
+      shadow.renderOrder = 1;
+      mesh.userData.shadow = shadow;
+
       this.truck.add(mesh);
+      this.truck.add(shadow);
       this.cargo.push(mesh);
     });
   }
@@ -295,21 +369,25 @@ export class LoadBuilder {
     this.cargoClock = immediate ? 10 : 0;
 
     this.cargo.forEach((mesh, index) => {
+      const shadow = mesh.userData.shadow;
       if (index >= count) {
         if (immediate) {
           mesh.visible = false;
+          if (shadow) shadow.visible = false;
         } else {
           mesh.userData.removing = true;
         }
       } else {
         mesh.visible = true;
+        if (shadow) shadow.visible = true;
         mesh.userData.removing = false;
         mesh.userData.drop = 1.2 + (index % 7) * 0.18;
+        mesh.scale.setScalar(mesh.userData.baseScale);
         mesh.userData.delay = index * 0.045;
         if (immediate) {
-          mesh.position.copy(mesh.userData.target);
           mesh.userData.drop = 0;
           mesh.userData.delay = 0;
+          mesh.userData.removing = false;
         }
       }
     });
@@ -343,6 +421,35 @@ export class LoadBuilder {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.quality.mobile ? 1.6 : 1.9));
   }
 
+  /* Seat one item on the deck and slide it toward the camera along the view
+   * ray. Ray moves are projection-invariant, so the base stays glued to the
+   * photograph while `lift` (the drop-in animation) rides up the screen. */
+  updateCargoTransform(mesh, lift) {
+    const bed = mesh.userData.bed;
+    const shadow = mesh.userData.shadow;
+
+    // Base of the stack, exactly on the photographed deck surface.
+    bedPoint(bed.bx, bed.by, this.base);
+    this.base.y += bed.stack;
+
+    if (shadow) {
+      shadow.position.copy(this.base);
+      this.aim.copy(this.base).sub(this.camLocal).normalize();
+      shadow.position.addScaledVector(this.aim, bed.depth * 0.92);
+      shadow.position.y -= mesh.userData.width * 0.05;
+      shadow.scale.setScalar(mesh.userData.width * 0.92);
+      shadow.quaternion.copy(this.truckQuatInv).multiply(this.cameraQuat);
+    }
+
+    this.base.y += bed.height * 0.5;
+    this.aim.copy(this.base).sub(this.camLocal).normalize();
+    this.base.addScaledVector(this.aim, bed.depth).addScaledVector(this.upLocal, lift);
+    mesh.position.copy(this.base);
+
+    this.rollQuat.setFromAxisAngle(ROLL_AXIS, mesh.userData.roll);
+    mesh.quaternion.copy(this.truckQuatInv).multiply(this.cameraQuat).multiply(this.rollQuat);
+  }
+
   loop() {
     requestAnimationFrame(this.loop);
     if (!this.running || !this.visible) return;
@@ -366,30 +473,36 @@ export class LoadBuilder {
     this.cameraQuat.copy(this.camera.quaternion);
     this.truckQuatInv.copy(this.truck.quaternion).invert();
 
+    // The camera and the screen-up direction, expressed in truck space, so
+    // every item can be ray-cast onto the deck band of the photograph.
+    this.truck.updateMatrixWorld();
+    this.truckInv.copy(this.truck.matrixWorld).invert();
+    this.camLocal.setFromMatrixPosition(this.camera.matrixWorld)
+      .applyMatrix4(this.truckInv);
+    this.upLocal.set(0, 1, 0)
+      .applyQuaternion(this.cameraQuat)
+      .applyQuaternion(this.truckQuatInv);
+
     this.cargoClock = (this.cargoClock || 0) + dt;
     for (const mesh of this.cargo) {
       const data = mesh.userData;
       if (!mesh.visible) continue;
       if (data.removing) {
-        mesh.position.y -= dt * 4;
-        mesh.scale.multiplyScalar(Math.exp(-dt * 8));
-        if (mesh.position.y < 0.2) {
+        data.removeT = (data.removeT || 0) + dt;
+        const fall = data.removeT * 3.2;
+        this.updateCargoTransform(mesh, fall);
+        mesh.scale.multiplyScalar(Math.exp(-dt * 7));
+        if (data.shadow) data.shadow.visible = false;
+        if (data.removeT > 0.5) {
           mesh.visible = false;
-          mesh.userData.removing = false;
+          data.removing = false;
+          data.removeT = 0;
         }
         continue;
       }
       if (data.delay > this.cargoClock) continue;
-      if (data.drop > 0.001) {
-        data.drop = Math.max(0, data.drop - dt * 9);
-        mesh.position.y = data.target.y + data.drop;
-        mesh.position.x = data.target.x;
-        mesh.position.z = data.target.z;
-      } else {
-        mesh.position.copy(data.target);
-      }
-      this.rollQuat.setFromAxisAngle(ROLL_AXIS, data.roll);
-      mesh.quaternion.copy(this.truckQuatInv).multiply(this.cameraQuat).multiply(this.rollQuat);
+      if (data.drop > 0.001) data.drop = Math.max(0, data.drop - dt * 9);
+      this.updateCargoTransform(mesh, data.drop);
     }
 
     this.renderer.render(this.scene, this.camera);
