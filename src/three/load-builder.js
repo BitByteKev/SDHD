@@ -1,17 +1,60 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { createTruck } from './truck.js';
-import { JUNK_TYPES } from './junk.js';
+import { createPhotoTruck, TRUCK_ASPECT } from './truck.js';
+import { JUNK_TYPE_BY_NAME, createPropMesh } from './junk.js';
 import { clamp, damp, getQuality, makeRenderer, observeSize } from './util.js';
 
+const ROLL_AXIS = new THREE.Vector3(0, 0, 1);
+
 const TIERS = {
-  single: { count: 1, scale: 0.9 },
-  half: { count: 11, scale: 0.5 },
-  full: { count: 24, scale: 0.5 },
+  single: { count: 1 },
+  half: { count: 9 },
+  full: { count: 18 },
 };
+
+const TRUCK_HEIGHT = 3.2;
+const TRUCK_WIDTH = TRUCK_HEIGHT * TRUCK_ASPECT;
+
+// Bed outline measured off the truck photograph: local x runs from the
+// headboard to the tailgate, local y is the deck height at that point.
+const BED_FRONT_X = 1.06;
+const BED_REAR_X = 2.82;
+
+function bedY(x) {
+  const t = clamp((x - BED_FRONT_X) / (BED_REAR_X - BED_FRONT_X), 0, 1);
+  return 1.58 - t * 0.08;
+}
+
+// What gets loaded, in order. The first slot is what "single item" shows.
+const CARGO_ORDER = [
+  'mattress', 'box', 'bag', 'cardboard', 'tire', 'can',
+  'plank', 'box', 'bag', 'tarp', 'cardboard', 'tire',
+  'box', 'bag', 'can', 'plank', 'box', 'bag',
+];
+
+/* How the bed fills: rear-most rows first, like a crew working from the
+ * tailgate forward, then the second and third layer stacked on top. */
+function buildSlots() {
+  const slots = [];
+  const layers = [
+    { yOff: 0.0, z: 0.06, xs: [2.2, 2.56, 1.86, 2.7, 1.5, 1.2] },
+    { yOff: 0.22, z: 0.12, xs: [2.62, 2.28, 1.94, 1.6, 1.28] },
+    { yOff: 0.4, z: 0.18, xs: [2.48, 2.12, 1.76, 1.4] },
+  ];
+  for (const layer of layers) {
+    for (const x of layer.xs) {
+      slots.push({ x, yOff: layer.yOff, z: layer.z });
+      if (slots.length >= CARGO_ORDER.length) break;
+    }
+    if (slots.length >= CARGO_ORDER.length) break;
+  }
+  return slots;
+}
 
 /**
  * Interactive pricing visual: pick a load size and watch the flatbed fill up.
+ * The truck and every piece of cargo are photographs, so the scene reads as a
+ * real yard photo instead of a low-poly sketch.
  */
 export class LoadBuilder {
   constructor(root, { quality = getQuality() } = {}) {
@@ -23,11 +66,14 @@ export class LoadBuilder {
     this.running = true;
     this.visible = false;
     this.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.rotation = -0.5;
-    this.targetRotation = -0.5;
+    this.rotation = 0;
+    this.targetRotation = 0;
     this.dragging = false;
     this.lastX = 0;
     this.autoRotate = 0;
+    this.cameraQuat = new THREE.Quaternion();
+    this.truckQuatInv = new THREE.Quaternion();
+    this.rollQuat = new THREE.Quaternion();
 
     this.init();
     window.__loadBuilder = this;
@@ -36,11 +82,11 @@ export class LoadBuilder {
   init() {
     const q = this.quality;
     this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.FogExp2(0x07060b, 0.035);
+    this.scene.fog = new THREE.FogExp2(0x07060b, 0.028);
 
     this.camera = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
-    this.camera.position.set(3.9, 4.3, 8.1);
-    this.camera.lookAt(-0.15, 0.95, 0);
+    this.camera.position.set(0.8, 2.1, 9.4);
+    this.camera.lookAt(0.3, 1.35, 0);
 
     this.renderer = makeRenderer(this.canvas, { ...q, shadows: false, dpr: Math.min(q.dpr, 1.6), msaa: 0 });
     this.renderer.setClearColor(0x000000, 0);
@@ -50,8 +96,8 @@ export class LoadBuilder {
     this.buildLights();
     this.buildGround();
 
-    this.truck = createTruck({ shadows: false });
-    this.truck.rotation.y = this.rotation;
+    this.truck = createPhotoTruck({ height: TRUCK_HEIGHT });
+    this.truck.position.set(0, 0.05, 0);
     this.scene.add(this.truck);
 
     this.buildCargo();
@@ -89,38 +135,81 @@ export class LoadBuilder {
   }
 
   buildGround() {
-    const disc = new THREE.Mesh(
-      new THREE.CircleGeometry(9, 64),
-      new THREE.MeshStandardMaterial({
-        color: 0x08070d, roughness: 0.72, metalness: 0.06, envMapIntensity: 0.15,
+    // A soft pool of stage floor. A hard-edged disc would print a horizon
+    // line across the card; this fades into the background instead.
+    const floorCanvas = document.createElement('canvas');
+    floorCanvas.width = 128;
+    floorCanvas.height = 128;
+    const fctx = floorCanvas.getContext('2d');
+    const floorGrad = fctx.createRadialGradient(64, 64, 6, 64, 64, 64);
+    floorGrad.addColorStop(0, 'rgba(26,24,38,1)');
+    floorGrad.addColorStop(0.45, 'rgba(20,18,30,0.85)');
+    floorGrad.addColorStop(1, 'rgba(12,11,20,0)');
+    fctx.fillStyle = floorGrad;
+    fctx.fillRect(0, 0, 128, 128);
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(26, 26),
+      new THREE.MeshBasicMaterial({
+        map: new THREE.CanvasTexture(floorCanvas),
+        transparent: true,
+        depthWrite: false,
       }),
     );
-    disc.rotation.x = -Math.PI / 2;
-    disc.position.y = -0.01;
-    this.scene.add(disc);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.01;
+    this.scene.add(floor);
 
+    // Contact shadow under the truck so the cut-out sits on the floor
+    // instead of floating in front of it.
     const canvas = document.createElement('canvas');
     canvas.width = 256;
-    canvas.height = 256;
+    canvas.height = 128;
     const ctx = canvas.getContext('2d');
-    const grad = ctx.createRadialGradient(128, 128, 10, 128, 128, 126);
-    grad.addColorStop(0, 'rgba(0,0,0,0.85)');
-    grad.addColorStop(0.6, 'rgba(0,0,0,0.4)');
+    const grad = ctx.createRadialGradient(128, 64, 10, 128, 64, 126);
+    grad.addColorStop(0, 'rgba(0,0,0,0.92)');
+    grad.addColorStop(0.55, 'rgba(0,0,0,0.5)');
     grad.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 256, 256);
+    ctx.fillRect(0, 0, 256, 128);
     const texture = new THREE.CanvasTexture(canvas);
     const shadow = new THREE.Mesh(
-      new THREE.PlaneGeometry(8.4, 3.6),
-      new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, opacity: 0.9 }),
+      new THREE.PlaneGeometry(TRUCK_WIDTH * 1.05, TRUCK_HEIGHT * 0.55),
+      new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, opacity: 0.95 }),
     );
     shadow.rotation.x = -Math.PI / 2;
-    shadow.position.y = 0.005;
+    shadow.position.set(0, 0.004, 0.1);
     this.scene.add(shadow);
+
+    // Lime floor bounce: the same trick the hero uses to tie the brand colour
+    // into the scene without washing out the photograph.
+    const glowCanvas = document.createElement('canvas');
+    glowCanvas.width = 128;
+    glowCanvas.height = 128;
+    const gctx = glowCanvas.getContext('2d');
+    const glowGrad = gctx.createRadialGradient(64, 64, 4, 64, 64, 64);
+    glowGrad.addColorStop(0, 'rgba(117,255,51,0.5)');
+    glowGrad.addColorStop(0.5, 'rgba(98,0,224,0.18)');
+    glowGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    gctx.fillStyle = glowGrad;
+    gctx.fillRect(0, 0, 128, 128);
+    const glow = new THREE.Mesh(
+      new THREE.PlaneGeometry(TRUCK_WIDTH * 1.6, TRUCK_WIDTH * 0.9),
+      new THREE.MeshBasicMaterial({
+        map: new THREE.CanvasTexture(glowCanvas),
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        opacity: 0.4,
+      }),
+    );
+    glow.rotation.x = -Math.PI / 2;
+    glow.position.set(0, 0.002, 0.2);
+    this.scene.add(glow);
   }
 
   buildCargo() {
     this.cargo = [];
+    const slots = buildSlots();
     const rng = (() => {
       let s = 12345;
       return () => {
@@ -129,49 +218,29 @@ export class LoadBuilder {
       };
     })();
 
-    const usable = JUNK_TYPES.filter((t) => ['bag', 'box', 'cardboard', 'tire', 'can', 'plank', 'tarp'].includes(t.name));
+    slots.forEach((slot, i) => {
+      const name = CARGO_ORDER[i % CARGO_ORDER.length];
+      const type = JUNK_TYPE_BY_NAME[name];
+      if (!type) return;
 
-    // Pack slots front-to-back so "half load" actually looks half full:
-    // layer 0 fills the bed against the headboard first, then back and up.
-    const slots = [];
-    for (let layer = 0; layer < 3; layer += 1) {
-      for (let col = 0; col < 3; col += 1) {
-        for (let row = 0; row < 3; row += 1) {
-          slots.push({
-            // Loaded from the tailgate forward, like a real crew would.
-            x: -1.86 + col * 1.02 + (rng() - 0.5) * 0.1,
-            y: 1.18 + layer * 0.32 + (rng() - 0.5) * 0.05,
-            z: -0.6 + row * 0.6 + (rng() - 0.5) * 0.1,
-          });
-        }
-      }
-    }
+      const scale = 0.48 + rng() * 0.1;
+      const mesh = createPropMesh(type, scale);
+      const height = (type.size / type.aspect) * scale;
 
-    for (let i = 0; i < 26; i += 1) {
-      const type = usable[Math.floor(rng() * usable.length)];
-      const material = new THREE.MeshStandardMaterial({
-        color: 0xffffff,
-        roughness: type.roughness,
-        metalness: type.metalness,
-        envMapIntensity: 0.5,
-      });
-      const color = new THREE.Color(type.colors[Math.floor(rng() * type.colors.length)]);
-      material.color.copy(color);
-
-      const mesh = new THREE.Mesh(type.geometry, material);
-      const slot = slots[i % slots.length];
-      mesh.position.set(slot.x, slot.y, slot.z);
-      mesh.rotation.set(rng() * Math.PI, rng() * Math.PI, rng() * Math.PI);
-      const s = 0.58 + rng() * 0.24;
-      mesh.scale.setScalar(s);
+      mesh.position.set(
+        slot.x + (rng() - 0.5) * 0.08,
+        bedY(slot.x) + slot.yOff + height / 2,
+        slot.z,
+      );
+      mesh.rotation.z = (rng() - 0.5) * 0.14;
       mesh.visible = false;
       mesh.userData.target = mesh.position.clone();
-      mesh.userData.spin = new THREE.Vector3((rng() - 0.5) * 0.4, (rng() - 0.5) * 0.4, (rng() - 0.5) * 0.4);
+      mesh.userData.roll = mesh.rotation.z;
       mesh.userData.drop = 1.2 + rng() * 1.4;
-      mesh.userData.delay = i * 0.035;
+      mesh.userData.delay = i * 0.045;
       this.truck.add(mesh);
       this.cargo.push(mesh);
-    }
+    });
   }
 
   bindEvents() {
@@ -188,7 +257,7 @@ export class LoadBuilder {
       if (!this.dragging) return;
       const dx = event.clientX - this.lastX;
       this.lastX = event.clientX;
-      this.targetRotation += dx * 0.006;
+      this.targetRotation = clamp(this.targetRotation + dx * 0.0034, -0.26, 0.26);
       this.autoRotate = 0;
     };
     const onUp = () => {
@@ -263,12 +332,12 @@ export class LoadBuilder {
     const aspect = width / height;
     const portrait = aspect < 1.15;
     this.camera.aspect = aspect;
-    this.camera.fov = portrait ? 34 : 29;
+    this.camera.fov = portrait ? 36 : 29;
     // Narrow stages need the camera further back so the truck never clips.
-    const fit = Math.max(1, 1.34 / Math.min(aspect, 1.34));
-    const dist = 10.2 * fit;
-    this.camera.position.set(dist * 0.34, dist * 0.39, dist * 0.86);
-    this.camera.lookAt(0.45, 1.0, 0);
+    const fit = Math.max(1, 1.4 / Math.min(aspect, 1.4));
+    const dist = 9.8 * fit;
+    this.camera.position.set(dist * 0.09, dist * 0.24, dist * 0.97);
+    this.camera.lookAt(0.3, 1.52, 0);
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height, false);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.quality.mobile ? 1.6 : 1.9));
@@ -285,12 +354,18 @@ export class LoadBuilder {
 
     if (!this.dragging && !this.reduced) {
       this.autoRotate += dt;
-      if (this.autoRotate > 1.2) this.targetRotation += dt * 0.12;
+      if (this.autoRotate > 2.4) {
+        this.targetRotation = damp(this.targetRotation, Math.sin(elapsed * 0.4) * 0.1, 1.1, dt);
+      }
     }
     this.rotation = damp(this.rotation, this.targetRotation, 4, dt);
     this.truck.rotation.y = this.rotation;
 
-    // Cargo drop-in animation
+    // Cargo stays square to the camera, so the photographs never turn into
+    // paper-thin slivers when the truck tilts.
+    this.cameraQuat.copy(this.camera.quaternion);
+    this.truckQuatInv.copy(this.truck.quaternion).invert();
+
     this.cargoClock = (this.cargoClock || 0) + dt;
     for (const mesh of this.cargo) {
       const data = mesh.userData;
@@ -312,10 +387,9 @@ export class LoadBuilder {
         mesh.position.z = data.target.z;
       } else {
         mesh.position.copy(data.target);
-        mesh.rotation.x += data.spin.x * dt;
-        mesh.rotation.y += data.spin.y * dt;
-        mesh.rotation.z += data.spin.z * dt;
       }
+      this.rollQuat.setFromAxisAngle(ROLL_AXIS, data.roll);
+      mesh.quaternion.copy(this.truckQuatInv).multiply(this.cameraQuat).multiply(this.rollQuat);
     }
 
     this.renderer.render(this.scene, this.camera);
@@ -329,3 +403,4 @@ export class LoadBuilder {
     this.renderer.dispose();
   }
 }
+

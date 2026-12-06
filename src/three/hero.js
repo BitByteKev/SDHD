@@ -7,7 +7,7 @@ import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { JunkField } from './junk.js';
-import { createTruck } from './truck.js';
+import { createPhotoTruck } from './truck.js';
 import {
   clamp, damp, gradientTexture, isCoarsePointer, makeRenderer, observeSize, ringTexture,
 } from './util.js';
@@ -503,9 +503,9 @@ export class HeroExperience {
   }
 
   buildTruck() {
-    this.truck = createTruck({ shadows: this.quality.shadows });
+    this.truck = createPhotoTruck({ height: 3.6 });
     this.truck.visible = false;
-    this.truck.rotation.y = Math.PI + 0.35;
+    this.truck.rotation.y = 0;
     this.scene.add(this.truck);
 
     this.truckStart = new THREE.Vector3();
@@ -513,7 +513,7 @@ export class HeroExperience {
     this.truckProgress = 0;
 
     this.truckKey = new THREE.PointLight(0xdfe9ff, 0, 9, 2);
-    this.truckKey.position.set(0.5, 4.2, 2.6);
+    this.truckKey.position.set(-0.6, 3.4, 2.8);
     this.truck.add(this.truckKey);
 
     // Soft contact shadow that travels with the truck.
@@ -537,11 +537,11 @@ export class HeroExperience {
     this.scene.add(this.truckShadow);
 
     this.truckRimA = new THREE.PointLight(0xb6ff4d, 0, 8, 2);
-    this.truckRimA.position.set(-2.6, 2.4, 2.2);
+    this.truckRimA.position.set(-2.9, 1.9, 2.0);
     this.truck.add(this.truckRimA);
 
     this.truckRimB = new THREE.PointLight(0x8b4dff, 0, 8, 2);
-    this.truckRimB.position.set(2.4, 2.2, -2.2);
+    this.truckRimB.position.set(2.9, 1.8, -1.8);
     this.truck.add(this.truckRimB);
 
     // Warm pool of light on the tarmac ahead of the headlights. Cheap, but it
@@ -562,16 +562,16 @@ export class HeroExperience {
       }),
     );
     this.headlightPool.rotation.x = -Math.PI / 2;
-    this.headlightPool.position.set(6.4, 0.02, 0);
+    this.headlightPool.position.set(-5.6, 0.02, 0);
     this.truck.add(this.headlightPool);
 
     // Headlights that switch on once the truck is parked.
     this.truckBeams = [];
     for (const side of [-0.66, 0.66]) {
       const beam = new THREE.SpotLight(0xfff2cc, 0, 11, 0.4, 0.9, 1.8);
-      beam.position.set(3.4, 1.22, side);
+      beam.position.set(-3.1, 1.15, side);
       const target = new THREE.Object3D();
-      target.position.set(14, -0.4, side * 3.2);
+      target.position.set(-11, -1.6, side * 2.6);
       this.truck.add(target);
       beam.target = target;
       this.truck.add(beam);
@@ -694,9 +694,9 @@ export class HeroExperience {
     const halfWidth = halfHeight * aspect;
     this.center.set(mobile ? 0 : halfWidth * 0.34, mobile ? 0.35 : -0.15, 0);
     if (this.hotspot) this.hotspot.position.x = this.center.x - 1.5;
-    const pileScale = clamp(aspect / 1.68, 0.86, 1.16);
+    const pileScale = mobile ? 1 : clamp(aspect / 1.68, 0.86, 1.16);
     this.junk.group.scale.setScalar(pileScale);
-    this.junk.group.position.set(this.center.x, 0.34, 0);
+    this.junk.group.position.set(this.center.x, mobile ? -2.1 : 0.34, 0);
 
     this.renderer.setSize(width, height, false);
     if (this.composer) {
@@ -852,7 +852,7 @@ export class HeroExperience {
     this.truck.visible = true;
     this.truckShadow.visible = true;
     this.truck.position.copy(this.truckStart);
-    this.truck.rotation.y = Math.PI + 0.35;
+    this.truck.rotation.y = 0;
     this.shockwave.visible = true;
     this.shockwave.position.copy(this.center);
     this.shockwave.scale.setScalar(0.4);
@@ -964,11 +964,6 @@ export class HeroExperience {
     this.truck.position.z = this.truckStart.z + (this.truckTarget.z - this.truckStart.z) * ease;
     this.truck.position.y = this.truckTarget.y + Math.sin(t * Math.PI) * 0.04;
 
-    const wheelSpeed = (1 - t) * 9 + 0.6;
-    for (const wheel of this.truck.userData.wheels) {
-      wheel.rotation.z -= wheelSpeed * dt;
-    }
-
     const headlights = this.truck.userData.headlights;
     headlights.emissiveIntensity = 1.4 + Math.max(0, t - 0.7) * 2.2;
     this.truckBeams.forEach((beam) => {
@@ -1021,7 +1016,7 @@ export class HeroExperience {
 
       if (this.finishing) this.updateFinish(dt);
 
-      this.junk.update(dt, elapsed);
+      this.junk.update(dt, elapsed, this.camera);
       this.sparks.update(dt);
       this.updateChoreography(dt, elapsed);
 

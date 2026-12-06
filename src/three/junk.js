@@ -1,272 +1,122 @@
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { grainTexture, mulberry32 } from './util.js';
+import { mulberry32 } from './util.js';
 
 /* ---------------------------------------------------------------------------
- * Procedural junk. Every prop is built from primitives at runtime, so the
- * page ships no models and still has a rich, recognisable pile.
+ * Photographic junk. Every prop is a real studio photograph, cut out with
+ * Higgsfield's background remover and shipped as a small WebP. Each item is a
+ * camera-facing quad, so the pile keeps its lighting and detail at any size
+ * while the suction, capture and respawn physics stay exactly the same.
  * ------------------------------------------------------------------------- */
 
-function put(geometry, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
-  const g = geometry.clone();
-  const matrix = new THREE.Matrix4()
-    .makeRotationFromEuler(new THREE.Euler(rx, ry, rz));
-  matrix.setPosition(x, y, z);
-  g.applyMatrix4(matrix);
-  return g;
-}
+const ASSET_BASE = new URL('../assets/junk/', import.meta.url);
+const textureLoader = new THREE.TextureLoader();
+const textureCache = new Map();
 
-/** Merge geometries without worrying about indexed/non-indexed mismatches. */
-function mergeAll(geometries) {
-  const parts = geometries.map((g) => (g.index ? g.toNonIndexed() : g));
-  const merged = new THREE.BufferGeometry();
-  for (const name of ['position', 'normal', 'uv']) {
-    const attributes = parts.map((g) => g.getAttribute(name));
-    if (attributes.some((a) => !a)) continue;
-    const total = attributes.reduce((sum, a) => sum + a.array.length, 0);
-    const array = new Float32Array(total);
-    let offset = 0;
-    for (const attribute of attributes) {
-      array.set(attribute.array, offset);
-      offset += attribute.array.length;
-    }
-    merged.setAttribute(name, new THREE.BufferAttribute(array, attributes[0].itemSize));
-  }
-  return merged;
-}
-
-const roundedBox = (w, h, d, radius = 0.02, segments = 2) =>
-  new RoundedBoxGeometry(w, h, d, segments, Math.min(radius, Math.min(w, h, d) / 2.05));
-
-function sofaGeometry() {
-  return mergeAll([
-    put(roundedBox(1.85, 0.34, 0.86, 0.06), 0, 0.17, 0),
-    put(roundedBox(1.85, 0.62, 0.22, 0.06), 0, 0.5, -0.32),
-    put(roundedBox(0.22, 0.52, 0.86, 0.06), -0.82, 0.42, 0),
-    put(roundedBox(0.22, 0.52, 0.86, 0.06), 0.82, 0.42, 0),
-    put(roundedBox(0.78, 0.16, 0.62, 0.06), -0.42, 0.42, 0.06),
-    put(roundedBox(0.78, 0.16, 0.62, 0.06), 0.42, 0.42, 0.06),
-  ]);
-}
-
-function fridgeGeometry() {
-  return mergeAll([
-    put(roundedBox(0.86, 1.8, 0.76, 0.05), 0, 0, 0),
-    put(new THREE.CylinderGeometry(0.018, 0.018, 1.1, 8), 0.44, 0.22, 0.39),
-    put(new THREE.CylinderGeometry(0.018, 0.018, 0.5, 8), 0.44, -0.55, 0.39),
-    put(new THREE.BoxGeometry(0.7, 0.012, 0.02), 0, 0.02, 0.385),
-    put(new THREE.CylinderGeometry(0.035, 0.035, 0.12, 8), -0.32, -0.94, 0.28),
-    put(new THREE.CylinderGeometry(0.035, 0.035, 0.12, 8), 0.32, -0.94, 0.28),
-  ]);
-}
-
-function palletGeometry() {
-  const parts = [];
-  for (let i = 0; i < 3; i += 1) {
-    parts.push(put(roundedBox(1.2, 0.09, 0.11, 0.015), 0, -0.1, -0.44 + i * 0.44));
-  }
-  for (let i = 0; i < 5; i += 1) {
-    parts.push(put(roundedBox(0.16, 0.05, 1.0, 0.012), -0.5 + i * 0.25, 0, 0));
-  }
-  for (let i = 0; i < 3; i += 1) {
-    parts.push(put(roundedBox(1.2, 0.07, 0.11, 0.015), 0, 0.1, -0.44 + i * 0.44));
-  }
-  return mergeAll(parts);
-}
-
-function bucketGeometry() {
-  return mergeAll([
-    put(new THREE.CylinderGeometry(0.27, 0.21, 0.42, 18, 1, true), 0, 0, 0),
-    put(new THREE.CircleGeometry(0.21, 18), 0, -0.21, 0, Math.PI / 2),
-  ]);
-}
-
-const CARD = [0xb87d40, 0xa66a33, 0xc08a4e, 0x8f5c2c];
-const WOOD = [0x8a6234, 0x7a5329, 0x9c7440];
-const BONE = [0xc9c2ad, 0xb9b19c, 0xd6cfba];
-
+/**
+ * Props are stored as square-ish studio shots with the object cut out.
+ * `size` is the world width of the visible object; `aspect` keeps the photo
+ * from stretching.
+ */
 export const JUNK_TYPES = [
-  {
-    name: 'cardboard',
-    count: 26,
-    geometry: mergeAll([
-      put(roundedBox(1.5, 0.09, 1.05, 0.012), 0, 0, 0),
-      put(roundedBox(0.78, 0.07, 1.0, 0.012), 0.56, 0.16, 0, 0, 0, 0.55),
-    ]),
-    colors: CARD,
-    roughness: 0.92,
-    metalness: 0,
-    grain: true,
-    scale: [0.5, 0.78],
-    spin: 0.05,
-  },
-  {
-    name: 'box',
-    count: 24,
-    geometry: roundedBox(0.74, 0.74, 0.74, 0.03),
-    colors: CARD,
-    roughness: 0.9,
-    metalness: 0,
-    grain: true,
-    scale: [0.45, 0.8],
-    spin: 0.08,
-  },
-  {
-    name: 'mattress',
-    count: 8,
-    geometry: roundedBox(1.85, 0.32, 1.25, 0.13, 3),
-    colors: BONE,
-    roughness: 0.88,
-    metalness: 0,
-    grain: true,
-    scale: [0.55, 0.72],
-    spin: 0.03,
-  },
-  {
-    name: 'sofa',
-    count: 5,
-    geometry: sofaGeometry(),
-    colors: [0x4c6a8c, 0x6f5b4c, 0x3d554a, 0x5a3f78, 0x7a4f42],
-    roughness: 0.95,
-    metalness: 0,
-    scale: [0.62, 0.8],
-    spin: 0.02,
-  },
-  {
-    name: 'fridge',
-    count: 4,
-    geometry: fridgeGeometry(),
-    colors: [0xd9dee4, 0xc3c9cf, 0xe6e9ec],
-    roughness: 0.35,
-    metalness: 0.55,
-    scale: [0.62, 0.78],
-    spin: 0.015,
-  },
-  {
-    name: 'tire',
-    count: 9,
-    geometry: mergeAll([
-      put(new THREE.TorusGeometry(0.43, 0.16, 10, 26)),
-      put(new THREE.CylinderGeometry(0.23, 0.23, 0.22, 16), 0, 0, 0, Math.PI / 2),
-    ]),
-    colors: [0x1b1b1f, 0x222226, 0x141417],
-    roughness: 0.98,
-    metalness: 0,
-    scale: [0.6, 0.85],
-    spin: 0.06,
-  },
-  {
-    name: 'pallet',
-    count: 6,
-    geometry: palletGeometry(),
-    colors: WOOD,
-    roughness: 0.9,
-    metalness: 0,
-    grain: true,
-    scale: [0.6, 0.85],
-    spin: 0.03,
-  },
-  {
-    name: 'drywall',
-    count: 10,
-    geometry: roundedBox(1.95, 0.07, 1.3, 0.012),
-    colors: BONE,
-    roughness: 0.94,
-    metalness: 0,
-    grain: true,
-    scale: [0.5, 0.72],
-    spin: 0.05,
-  },
-  {
-    name: 'pipe',
-    count: 10,
-    geometry: mergeAll([
-      put(new THREE.CylinderGeometry(0.055, 0.055, 1.7, 10)),
-      put(new THREE.CylinderGeometry(0.062, 0.062, 0.1, 10), 0, 0.62, 0),
-    ]),
-    colors: [0x6d757e, 0x7f8891, 0x5b636b],
-    roughness: 0.5,
-    metalness: 0.6,
-    scale: [0.62, 0.9],
-    spin: 0.09,
-  },
-  {
-    name: 'bucket',
-    count: 12,
-    geometry: bucketGeometry(),
-    colors: [0xe0611f, 0x2f6fd8, 0x2fa82a, 0xf0c31f, 0x9a2fd8],
-    roughness: 0.55,
-    metalness: 0.05,
-    scale: [0.65, 0.95],
-    spin: 0.1,
-  },
-
-  {
-    name: 'bag',
-    count: 16,
-    geometry: mergeAll([
-      put(new THREE.SphereGeometry(0.34, 12, 10), 0, 0, 0, 0, 0, 0),
-      put(new THREE.CylinderGeometry(0.05, 0.1, 0.14, 8), 0, 0.36, 0),
-    ]),
-    colors: [0x14231b, 0x1b1f26, 0x22352a, 0x121419],
-    roughness: 0.38,
-    metalness: 0.05,
-    scale: [0.62, 1.0],
-    spin: 0.04,
-  },
-  {
-    name: 'tarp',
-    count: 8,
-    geometry: roundedBox(1.62, 0.05, 1.2, 0.02),
-    colors: [0x0d7f96, 0x2268b4, 0x2a8b57, 0x137a8c],
-    roughness: 0.62,
-    metalness: 0.05,
-    scale: [0.6, 0.85],
-    spin: 0.03,
-  },
-  {
-    name: 'can',
-    count: 14,
-    geometry: mergeAll([
-      put(new THREE.CylinderGeometry(0.21, 0.21, 0.48, 16), 0, 0, 0),
-      put(new THREE.TorusGeometry(0.21, 0.025, 6, 18), 0, 0.24, 0, Math.PI / 2),
-    ]),
-    colors: [0xb9c0c7, 0x8d949c, 0xc94f3d, 0xd8c7a4],
-    roughness: 0.45,
-    metalness: 0.55,
-    scale: [0.6, 0.85],
-    spin: 0.08,
-  },
-  {
-    name: 'plank',
-    count: 9,
-    geometry: roundedBox(2.5, 0.09, 0.2, 0.015),
-    colors: WOOD,
-    roughness: 0.92,
-    metalness: 0,
-    grain: true,
-    scale: [0.6, 0.85],
-    spin: 0.05,
-  },
+  { name: 'cardboard', file: 'cardboard.webp', count: 10, size: 1.5, aspect: 1.438 },
+  { name: 'box', file: 'box.webp', count: 26, size: 0.78, aspect: 1.116 },
+  { name: 'mattress', file: 'mattress.webp', count: 8, size: 1.75, aspect: 1.587 },
+  { name: 'sofa', file: 'sofa.webp', count: 5, size: 2.05, aspect: 1.634 },
+  { name: 'fridge', file: 'fridge.webp', count: 3, size: 0.95, aspect: 0.56 },
+  { name: 'tire', file: 'tire.webp', count: 9, size: 0.9, aspect: 0.737 },
+  { name: 'pallet', file: 'pallet.webp', count: 5, size: 1.4, aspect: 1.53 },
+  { name: 'drywall', file: 'drywall.webp', count: 3, size: 1.7, aspect: 1.352 },
+  { name: 'pipe', file: 'pipe.webp', count: 4, size: 1.7, aspect: 1.428 },
+  { name: 'bucket', file: 'bucket.webp', count: 12, size: 0.62, aspect: 0.74 },
+  { name: 'bag', file: 'bag.webp', count: 20, size: 0.72, aspect: 0.74 },
+  { name: 'tarp', file: 'tarp.webp', count: 7, size: 1.35, aspect: 1.223 },
+  { name: 'can', file: 'can.webp', count: 9, size: 0.55, aspect: 0.784 },
+  { name: 'plank', file: 'plank.webp', count: 4, size: 2.2, aspect: 1.506 },
 ];
+
+export const JUNK_TYPE_BY_NAME = Object.fromEntries(JUNK_TYPES.map((t) => [t.name, t]));
+
+/** Shared texture per prop type so the hero and the pricing scene agree. */
+export function getJunkTexture(type, onLoad) {
+  const cached = textureCache.get(type.name);
+  if (cached) {
+    if (onLoad) {
+      if (cached.image) onLoad(cached);
+      else cached.userData.callbacks.push(onLoad);
+    }
+    return cached;
+  }
+
+  const texture = textureLoader.load(
+    new URL(type.file, ASSET_BASE).href,
+    (loaded) => {
+      for (const fn of loaded.userData.callbacks) fn(loaded);
+      loaded.userData.callbacks.length = 0;
+    },
+    undefined,
+    () => {
+      // A missing cutout should never freeze the pile on screen.
+      for (const fn of texture.userData.callbacks) fn(texture);
+      texture.userData.callbacks.length = 0;
+    },
+  );
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  texture.userData = { callbacks: onLoad ? [onLoad] : [] };
+  textureCache.set(type.name, texture);
+  return texture;
+}
+
+/** Shared cut-out material for a prop type (photo-lit, unlit by the scene). */
+export function getJunkMaterial(type) {
+  if (!type.material) {
+    type.material = new THREE.MeshBasicMaterial({
+      map: getJunkTexture(type),
+      transparent: true,
+      alphaTest: 0.28,
+      depthWrite: true,
+      toneMapped: true,
+      // Fog would grey out the photographs; depth is carried by the
+      // per-instance tint instead.
+      fog: false,
+      // Mirrored instances are common here, so the quads render both ways.
+      side: THREE.DoubleSide,
+    });
+  }
+  return type.material;
+}
+
+/** A single camera-facing prop, used by the pricing scene. */
+export function createPropMesh(type, scale = 1) {
+  const geometry = new THREE.PlaneGeometry(1, 1 / type.aspect);
+  const mesh = new THREE.Mesh(geometry, getJunkMaterial(type));
+  mesh.scale.setScalar(type.size * scale);
+  mesh.userData.junkType = type;
+  return mesh;
+}
+
+const ROLL_AXIS = new THREE.Vector3(0, 0, 1);
 
 /**
  * A cloud of junk made of one InstancedMesh per prop type.
  * Items are animated on the CPU: bobbing, suction, capture.
  */
 export class JunkField {
-  constructor({ countScale = 1, shadows = true, seed = 7, focus = new THREE.Vector3(1.15, -0.05, 0) } = {}) {
+  constructor({ countScale = 1, seed = 7, focus = new THREE.Vector3(1.15, -0.05, 0) } = {}) {
     this.group = new THREE.Group();
     this.group.name = 'junk-field';
     this.items = [];
     this.meshes = [];
     this.total = 0;
     this.cleared = 0;
+    this.ready = false;
+    this.pendingTextures = 0;
     this.focus = focus.clone();
     this.random = mulberry32(seed);
     this.dummy = new THREE.Object3D();
-    this.grain = grainTexture();
-    this.grain.repeat.set(2, 2);
+    this.cameraQuat = new THREE.Quaternion();
+    this.rollQuat = new THREE.Quaternion();
+    this.spinQuat = new THREE.Quaternion();
 
     const rng = this.random;
     let typeIndex = 0;
@@ -275,38 +125,37 @@ export class JunkField {
     // pile reads as a real mound of junk instead of a floating cloud.
     const BASE_Y = -2.3;
     const HEIGHT = 4.35;
-    const BASE_RADIUS = 2.42;
+    const BASE_RADIUS = 2.12;
 
     for (const type of JUNK_TYPES) {
       const count = Math.max(1, Math.round(type.count * countScale));
-      const material = new THREE.MeshStandardMaterial({
-        color: 0xffffff,
-        map: type.grain ? this.grain : null,
-        bumpMap: type.grain ? this.grain : null,
-        bumpScale: 0.02,
-        roughness: type.roughness,
-        metalness: type.metalness,
-        envMapIntensity: 0.14,
-      });
+      const material = getJunkMaterial(type);
 
-      const mesh = new THREE.InstancedMesh(type.geometry, material, count);
-      mesh.castShadow = shadows;
-      mesh.receiveShadow = shadows;
+      const geometry = new THREE.PlaneGeometry(1, 1 / type.aspect);
+      const mesh = new THREE.InstancedMesh(geometry, material, count);
+      mesh.castShadow = false;
+      mesh.receiveShadow = false;
       mesh.frustumCulled = false;
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       this.group.add(mesh);
       this.meshes.push(mesh);
+
+      this.pendingTextures += 1;
+      getJunkTexture(type, () => {
+        this.pendingTextures -= 1;
+        if (this.pendingTextures <= 0) this.ready = true;
+      });
 
       for (let i = 0; i < count; i += 1) {
         const angle = (typeIndex * 1.7 + i) * 2.39996323;
         // Bias items toward the bottom so the mound has weight and overlap.
         const t = Math.pow((i + rng()) / count, 0.85) * 0.55 + Math.pow(rng(), 1.7) * 0.45;
         const y = BASE_Y + t * HEIGHT;
-        const maxRadius = BASE_RADIUS * Math.pow(1 - t, 0.92) + 0.22;
-        const radius = maxRadius * Math.pow(rng(), 0.42);
+        const maxRadius = BASE_RADIUS * Math.pow(1 - t, 1.05) + 0.2;
+        const radius = maxRadius * Math.pow(rng(), 0.72);
 
         const x = Math.cos(angle) * radius * 1.02;
-        const z = Math.sin(angle) * radius * 0.78 - 0.85;
+        const z = Math.sin(angle) * radius * 0.72 - 0.85;
 
         const base = new THREE.Vector3(x + this.focus.x * 0.35, y, z);
         const item = {
@@ -323,14 +172,13 @@ export class JunkField {
             rng() * Math.PI * 2,
             rng() * Math.PI * 2,
           ),
-          spin: new THREE.Vector3(
-            (rng() - 0.5) * type.spin,
-            (rng() - 0.5) * type.spin,
-            (rng() - 0.5) * type.spin,
-          ),
+          // Photos are shot from a three-quarter angle, so a little roll keeps
+          // the pile from looking like a wall of stickers.
+          roll: (rng() - 0.5) * 0.34,
+          flip: rng() < 0.45,
           phase: rng() * Math.PI * 2,
           bob: 0.03 + rng() * 0.09,
-          scale: type.scale[0] + rng() * (type.scale[1] - type.scale[0]),
+          scale: (type.size ?? 0.9) * (0.86 + rng() * 0.28),
           spawn: 0,
           spawnTimer: 0,
           spawnDelay: rng() * 0.9,
@@ -339,9 +187,23 @@ export class JunkField {
           captureTo: new THREE.Vector3(),
         };
 
-        const color = new THREE.Color(type.colors[Math.floor(rng() * type.colors.length)]);
-        color.offsetHSL((rng() - 0.5) * 0.02, (rng() - 0.5) * 0.08, (rng() - 0.5) * 0.07);
-        mesh.setColorAt(i, color);
+        // Depth tint: items buried in the pile sit in shadow, items at the
+        // front hold the studio light. The scene's lime rim light lands on the
+        // right of the pile and its purple fill on the left, so the photos
+        // pick up the same colour grade instead of looking pasted on.
+        const depth = THREE.MathUtils.clamp((z + 2.7) / 3.8, 0, 1);
+        // Items near the base of the mound sit in its own shadow, which is
+        // what stops the lower props from looking like they float.
+        const height = THREE.MathUtils.clamp((y - BASE_Y) / HEIGHT, 0, 1);
+        const lum = (0.28 + depth * 0.7) * (0.74 + height * 0.34);
+        const side = THREE.MathUtils.clamp(x / 2.1, -1, 1);
+        const tint = new THREE.Color(
+          lum * (1 + 0.07 * side),
+          lum,
+          lum * (1 - 0.07 * side),
+        );
+        tint.offsetHSL(0, 0, (rng() - 0.5) * 0.04);
+        mesh.setColorAt(i, tint);
 
         this.items.push(item);
       }
@@ -357,23 +219,35 @@ export class JunkField {
   /** Copy the current item transforms into the instanced buffers. */
   syncAll() {
     for (const item of this.items) {
-      const { dummy } = this;
-      dummy.position.copy(item.pos);
-      dummy.rotation.copy(item.rot);
-      const s = item.scale * item.spawn;
-      dummy.scale.setScalar(s);
-      dummy.updateMatrix();
-      item.mesh.setMatrixAt(item.index, dummy.matrix);
+      this.writeMatrix(item, this.cameraQuat);
     }
     for (const mesh of this.meshes) mesh.instanceMatrix.needsUpdate = true;
   }
 
-  update(dt, elapsed) {
+  /** Billboard the quad towards the camera, keeping the per-item roll. */
+  writeMatrix(item, cameraQuat, hidden = false) {
     const { dummy } = this;
+    dummy.position.copy(item.pos);
+    this.rollQuat.setFromAxisAngle(ROLL_AXIS, item.roll);
+    dummy.quaternion.copy(cameraQuat).multiply(this.rollQuat);
+    this.applyScale(item, hidden ? 0.0001 : item.scale * item.spawn);
+    dummy.updateMatrix();
+    item.mesh.setMatrixAt(item.index, dummy.matrix);
+  }
+
+  /** Scale a quad, mirroring some instances so one photo never repeats twice. */
+  applyScale(item, s) {
+    const sx = item.flip ? -s : s;
+    this.dummy.scale.set(sx, s, s);
+  }
+
+  update(dt, elapsed, camera) {
+    if (camera) this.cameraQuat.copy(camera.quaternion);
     let dirty = false;
 
     for (const item of this.items) {
       if (item.spawn < 1) {
+        if (!this.ready) continue;
         // Debris rains into place in a ragged cascade instead of popping in
         // all at once, which sells the "pile" on first paint.
         item.spawnTimer += dt;
@@ -388,9 +262,6 @@ export class JunkField {
         item.pos.x = item.home.x + item.offset.x + Math.sin(elapsed * 0.42 + item.phase) * 0.055;
         item.pos.y = item.home.y + item.offset.y + Math.sin(elapsed * 0.6 + item.phase * 1.4) * item.bob;
         item.pos.z = item.home.z + item.offset.z + Math.cos(elapsed * 0.35 + item.phase) * 0.055;
-        item.rot.x += item.spin.x * dt;
-        item.rot.y += item.spin.y * dt;
-        item.rot.z += item.spin.z * dt;
       } else if (item.state === 'capture') {
         item.timer += dt;
         const t = Math.min(1, item.timer / 0.32);
@@ -399,11 +270,12 @@ export class JunkField {
         item.rot.y += dt * 8;
         item.rot.z += dt * 4;
         const s = 1 - t;
-        dummy.position.copy(item.pos);
-        dummy.rotation.copy(item.rot);
-        dummy.scale.setScalar(item.scale * s * s);
-        dummy.updateMatrix();
-        item.mesh.setMatrixAt(item.index, dummy.matrix);
+        this.dummy.position.copy(item.pos);
+        this.spinQuat.setFromEuler(item.rot);
+        this.dummy.quaternion.copy(this.spinQuat);
+        this.applyScale(item, item.scale * s * s);
+        this.dummy.updateMatrix();
+        item.mesh.setMatrixAt(item.index, this.dummy.matrix);
         dirty = true;
         if (t >= 1) {
           item.state = 'gone';
@@ -411,16 +283,12 @@ export class JunkField {
         }
         continue;
       } else if (item.state === 'gone') {
-        dummy.position.copy(item.pos);
-        dummy.scale.setScalar(0.0001);
-        dummy.updateMatrix();
-        item.mesh.setMatrixAt(item.index, dummy.matrix);
+        this.writeMatrix(item, this.cameraQuat, true);
         dirty = true;
         continue;
       } else if (item.state === 'returning') {
         item.timer += dt;
         const t = Math.min(1, item.timer / 0.7);
-        const ease = 1 - Math.pow(1 - t, 3);
         item.pos.lerpVectors(item.captureFrom || item.pos, item.home, Math.min(1, dt * 6));
         item.spawn = Math.min(1, item.spawn + dt * 3);
         if (t >= 1) {
@@ -430,12 +298,15 @@ export class JunkField {
         }
       }
 
-      dummy.position.copy(item.pos);
-      if (item.spawn < 1) dummy.position.y += (1 - item.spawn) * (1 - item.spawn) * 2.6;
-      dummy.rotation.copy(item.rot);
-      dummy.scale.setScalar(item.scale * item.spawn);
-      dummy.updateMatrix();
-      item.mesh.setMatrixAt(item.index, dummy.matrix);
+      this.dummy.position.copy(item.pos);
+      if (item.spawn < 1) {
+        this.dummy.position.y += (1 - item.spawn) * (1 - item.spawn) * 2.6;
+      }
+      this.rollQuat.setFromAxisAngle(ROLL_AXIS, item.roll);
+      this.dummy.quaternion.copy(this.cameraQuat).multiply(this.rollQuat);
+      this.applyScale(item, item.scale * item.spawn);
+      this.dummy.updateMatrix();
+      item.mesh.setMatrixAt(item.index, this.dummy.matrix);
       dirty = true;
     }
 
