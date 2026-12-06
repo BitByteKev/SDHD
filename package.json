@@ -1,7 +1,7 @@
 {
   "name": "sd-hauling-demo-site",
   "private": true,
-  "description": "Static marketing site for San Diego Hauling & Demo. The 3D hero is bundled from src/three into js/experience.min.js.",
+  "description": "Static marketing site for San Diego Hauling & Demo. The pricing load builder is bundled from src/three into js/experience.min.js.",
   "scripts": {
     "build": "npm run build:3d && npm run build:css",
     "build:3d": "esbuild src/three/main.js --bundle --minify --format=esm --target=es2020 --legal-comments=none --outfile=js/experience.min.js",

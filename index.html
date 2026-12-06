@@ -527,12 +527,7 @@
   <main id="main-content">
 
   <!-- ===== HERO ===== -->
-  <section class="hero" id="home" aria-label="Home">
-    <div class="hero-bg">
-      <div class="hero-bg-image hero-bg-image--1"></div>
-      <div class="hero-bg-image hero-bg-image--2"></div>
-      <div class="hero-scrim" aria-hidden="true"></div>
-    </div>
+  <section class="hero pickup-hero" id="home" aria-label="Home">
     <div class="container hero-content hero-content--split">
       <div class="hero-layout">
         <div class="hero-copy">
@@ -561,29 +556,19 @@
             </div>
           </div>
         </div>
+        <figure class="pickup-scene" aria-label="Junk loading into the San Diego Hauling &amp; Demo pickup">
+          <div class="pickup-art" aria-hidden="true">
+            <div class="pickup-rig">
+              <div class="pickup-item pickup-item--sofa"><img src="assets/junk/sofa.webp" alt="" width="384" height="235"></div>
+              <div class="pickup-item pickup-item--tire"><img src="assets/junk/tire.webp" alt="" width="283" height="384"></div>
+              <div class="pickup-item pickup-item--box"><img src="assets/junk/box.webp" alt="" width="384" height="344"></div>
+              <div class="pickup-item pickup-item--bag"><img src="assets/junk/bag.webp" alt="" width="284" height="384"></div>
+              <img class="pickup-truck" src="assets/work-truck.webp" alt="" width="1500" height="471" fetchpriority="high">
+            </div>
+          </div>
+          <figcaption class="pickup-cue"><span aria-hidden="true">↓</span> Scroll to load the pickup</figcaption>
+        </figure>
       </div>
-    </div>
-    <div class="hero-stage" id="heroStage">
-      <div class="hero-view">
-        <canvas class="hero-canvas" aria-hidden="true"></canvas>
-        <span class="hero-stage-tag" aria-hidden="true"><i></i>Live 3D</span>
-      </div>
-      <div class="hero-hud" id="heroHud" role="group" aria-label="Interactive junk clearing demo">
-        <div class="hud-head">
-          <span class="hud-label" data-hud-label>MESS LEVEL</span>
-          <span class="hud-value" data-hud-value>0%</span>
-        </div>
-        <div class="hud-bar" role="progressbar" aria-label="Junk cleared" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-hud-progress>
-          <i data-hud-bar></i>
-        </div>
-        <p class="hud-hint" data-hud-hint>Move your cursor through the pile</p>
-        <button type="button" class="hud-button" data-hud-button>Clear it all</button>
-      </div>
-    </div>
-
-    <div class="hero-scroll-hint">
-      <span>Scroll to explore</span>
-      <div class="scroll-arrow"></div>
     </div>
   </section>
 
@@ -1080,6 +1065,7 @@
   <!-- Back to Top -->
   <button class="back-to-top" id="backToTop" aria-label="Back to top">&#8679;</button>
 
+  <script defer src="js/pickup-parallax.js"></script>
   <script type="module" src="js/experience.min.js"></script>
   <script src="script.min.js" defer></script>
   <script src="reviews.min.js" defer></script>

@@ -1,31 +1,5 @@
-import { HeroExperience } from './hero.js';
 import { LoadBuilder } from './load-builder.js';
-import { getQuality, prefersReducedMotion, webglAvailable } from './util.js';
-
-function bootHero() {
-  const root = document.getElementById('home');
-  if (!root) return;
-  const canvas = root.querySelector('.hero-canvas');
-  if (!canvas) return;
-
-  if (prefersReducedMotion() || !webglAvailable()) {
-    root.classList.add('hero--static');
-    return;
-  }
-
-  const quality = getQuality();
-
-  try {
-    const hero = new HeroExperience(root, { quality });
-    // Reveal the canvas only after a couple of frames so the photo backdrop
-    // covers the gap on slow devices.
-    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('hero--ready')));
-    window.addEventListener('pagehide', () => hero.dispose(), { once: true });
-  } catch (error) {
-    console.error('[hero] 3D scene failed, keeping photo fallback', error);
-    root.classList.add('hero--static');
-  }
-}
+import { getQuality, webglAvailable } from './util.js';
 
 function bootLoadBuilder() {
   const root = document.getElementById('loadBuilder');
@@ -49,7 +23,7 @@ function bootLoadBuilder() {
     return builder;
   };
 
-  // Only spin up a second WebGL context when the section is close to view.
+  // Only start the pricing renderer when the section is close to view.
   const io = new IntersectionObserver((entries) => {
     if (entries[0].isIntersecting) {
       ensure();
@@ -77,13 +51,8 @@ function bootLoadBuilder() {
   });
 }
 
-function boot() {
-  bootHero();
-  bootLoadBuilder();
-}
-
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', boot, { once: true });
+  document.addEventListener('DOMContentLoaded', bootLoadBuilder, { once: true });
 } else {
-  boot();
+  bootLoadBuilder();
 }
