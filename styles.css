@@ -3260,8 +3260,9 @@ button, a, input, select, textarea, summary { -webkit-tap-highlight-color: trans
 /* The end positions place each base behind the rail in the truck photograph.
    Travel offsets put the same pieces on the ground beside the tailgate. */
 .pickup-item--sofa {
-  --size: 18%; --bed-x: 56%; --bed-y: 56%;
-  --travel-x: 29%; --travel-y: 23%; --tilt: -6deg;
+  /* The bed rail runs from 59% to 98% across the 77%-wide truck photo. */
+  --size: 30%; --bed-x: 62.5%; --bed-y: 65%;
+  --travel-x: 21%; --travel-y: 18%; --tilt: -4deg;
 }
 .pickup-item--tire {
   --size: 7.5%; --bed-x: 62%; --bed-y: 57%;
@@ -3384,9 +3385,9 @@ button, a, input, select, textarea, summary { -webkit-tap-highlight-color: trans
 }
 
 /* ============================================================
-   INTERACTIVE PRICING — 3D load builder
+   INTERACTIVE PRICING — pickup load sizes
    ============================================================ */
-.pricing-3d {
+.pickup-pricing {
   position: relative;
   background: #08070e;
   color: #fff;
@@ -3394,7 +3395,7 @@ button, a, input, select, textarea, summary { -webkit-tap-highlight-color: trans
   padding: 76px 0;
 }
 
-.pricing-3d::before {
+.pickup-pricing::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -3404,13 +3405,13 @@ button, a, input, select, textarea, summary { -webkit-tap-highlight-color: trans
     radial-gradient(50% 70% at 92% 85%, rgba(117,255,51,.09), transparent 60%);
 }
 
-.pricing-3d .container { position: relative; z-index: 1; }
+.pickup-pricing .container { position: relative; z-index: 1; }
 
-.pricing-3d .section-label { color: var(--color-accent); }
+.pickup-pricing .section-label { color: var(--color-accent); }
 
-.pricing-3d .section-header h2 { color: #fff; }
+.pickup-pricing .section-header h2 { color: #fff; }
 
-.pricing-3d .section-header p { color: rgba(255,255,255,.6); }
+.pickup-pricing .section-header p { color: rgba(255,255,255,.6); }
 
 .pricing-head { margin-bottom: 34px; }
 
@@ -3423,7 +3424,9 @@ button, a, input, select, textarea, summary { -webkit-tap-highlight-color: trans
 
 .load-stage {
   position: relative;
-  height: clamp(320px, 40vw, 460px);
+  display: grid;
+  align-items: center;
+  aspect-ratio: 1.7;
   border-radius: 20px;
   overflow: hidden;
   border: 1px solid rgba(255,255,255,.09);
@@ -3431,58 +3434,27 @@ button, a, input, select, textarea, summary { -webkit-tap-highlight-color: trans
     radial-gradient(70% 80% at 50% 30%, rgba(98,0,224,.35), transparent 65%),
     radial-gradient(60% 70% at 70% 90%, rgba(117,255,51,.1), transparent 60%),
     #0a0812;
-  cursor: grab;
-  touch-action: pan-y;
   box-shadow: 0 30px 80px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.05);
 }
 
-.load-stage.is-dragging { cursor: grabbing; }
-
-.load-stage canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
+.load-fallback { width: 100%; height: 100%; object-fit: contain; }
+.pickup-item--pallet {
+  --size: 21%; --bed-x: 61%; --bed-y: 52%;
+  --travel-x: 24%; --travel-y: 26%; --tilt: 5deg;
 }
-
-.load-badge {
+.pickup-item--upper-box {
+  --bed-x: 66%; --bed-y: 43%; --travel-x: 21%; --travel-y: 33%;
+}
+.pickup-item--upper-bag {
+  --bed-x: 72%; --bed-y: 44%; --travel-x: 18%; --travel-y: 35%;
+}
+.load-cover {
   position: absolute;
-  top: 14px;
-  left: 14px;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 10px;
-  border-radius: 99px;
-  background: rgba(8,7,14,.6);
-  border: 1px solid rgba(117,255,51,.3);
-  color: var(--color-accent);
-  font-family: var(--font-heading);
-  font-size: .6rem;
-  font-weight: 700;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  backdrop-filter: blur(8px);
+  left: 47%; top: 20%; width: 30.5%; height: 32%;
+  opacity: var(--cover, 1);
+  transform: translateY(calc((var(--cover, 1) - 1) * 38%));
 }
-
-.load-badge::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--color-accent);
-  box-shadow: 0 0 10px rgba(117,255,51,.9);
-}
-
-.load-drag {
-  position: absolute;
-  right: 14px;
-  bottom: 12px;
-  font-size: .6rem;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,.42);
-  pointer-events: none;
-}
+.load-cover[hidden], .pickup-item[hidden] { display: none; }
 
 .load-tabs {
   display: flex;
@@ -3570,40 +3542,20 @@ button, a, input, select, textarea, summary { -webkit-tap-highlight-color: trans
   color: rgba(255,255,255,.42);
 }
 
-.pricing-3d .pricing-explanation {
+.pickup-pricing .pricing-explanation {
   color: rgba(255,255,255,.42);
   border-top-color: rgba(255,255,255,.1);
   margin-top: 28px;
 }
 
 @media (max-width: 900px) {
-  .pricing-3d { padding: 56px 0; }
+  .pickup-pricing { padding: 56px 0; }
   .load-builder { grid-template-columns: minmax(0, 1fr); gap: 26px; }
-  .load-stage { height: 300px; }
-  .load-tab { padding: 12px 14px; }
+  .load-stage { aspect-ratio: 2; }
+  .load-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .load-tab { flex-direction: column; justify-content: center; gap: 2px; padding: 10px 4px; text-align: center; }
   .load-readout { margin-top: 18px; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .load-stage { cursor: default; }
-}
-
-/* Fallback when WebGL is unavailable: a still of the real truck, half loaded.
-   The still has a soft alpha vignette so it melts into the stage gradient at
-   any card size instead of cropping the truck on narrow screens. */
-.load-builder.no-webgl .load-stage {
-  background-image:
-    url('assets/pickup-load-half.webp'),
-    radial-gradient(70% 80% at 50% 30%, rgba(98,0,224,.35), transparent 65%),
-    radial-gradient(60% 70% at 70% 90%, rgba(117,255,51,.1), transparent 60%);
-  background-size: contain, auto, auto;
-  background-position: center;
-  background-repeat: no-repeat;
-}
-
-.load-builder.no-webgl .load-stage canvas,
-.load-builder.no-webgl .load-badge,
-.load-builder.no-webgl .load-drag { display: none; }
 
 /* ============================================================
    BEFORE / AFTER COMPARISON
