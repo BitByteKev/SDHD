@@ -707,8 +707,8 @@ export class HeroExperience {
     this.mobile = mobile;
 
     if (this.truck) {
-      this.truck.scale.setScalar(mobile ? 0.5 : 0.62);
-      this.truckTarget.set(this.center.x + (mobile ? 0 : 0.25), -2.55, 0.6);
+      this.truck.scale.setScalar(mobile ? 0.42 : 0.62);
+      this.truckTarget.set(this.center.x + (mobile ? 0.15 : 0.25), -2.55, 0.6);
       this.truckStart.set(this.center.x + (mobile ? 7 : 10), -2.55, 1.2);
       if (!this.finished && !this.finishing) {
         this.truck.position.copy(this.truckStart);
