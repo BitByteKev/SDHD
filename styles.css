@@ -648,6 +648,12 @@ body:has(.blog-post-wrap) .navbar::before {
   margin: 0 0 24px;
 }
 
+/* The truck parks behind the copy on a phone, so the small print needs its
+   own shadow to stay readable over the silver body. */
+.hero--3d .hero-response-note {
+  text-shadow: 0 1px 3px rgba(5,4,10,.95), 0 2px 14px rgba(5,4,10,.9);
+}
+
 .hero-proof {
   background: rgba(20,20,20,.78);
   border: 1px solid rgba(255,255,255,.14);
