@@ -19,7 +19,7 @@ const BED = createBedFrame(TRUCK_HEIGHT, LOAD_TRUCK_ASPECT);
  * load down. It hangs just above the bed rail, slightly wider than the bed, and
  * sits in front of the cargo but still behind the truck photo, so the bed wall
  * clips it the same way it clips the junk. */
-const TARP_URL = new URL('../assets/tarp-cover.webp', import.meta.url).href;
+const TARP_URL = new URL('../assets/tarp-cover-black.webp', import.meta.url).href;
 const BED_LENGTH = (BED_U[1] - BED_U[0]) * TRUCK_WIDTH;
 
 /* Wide enough to swallow the whole heap, and just wide enough: the tail end
