@@ -684,25 +684,35 @@ export class HeroExperience {
   }
 
   resize() {
-    const width = this.root.clientWidth;
-    const height = this.root.clientHeight;
+    // The canvas is the real viewport now: the whole hero on desktop, a card of
+    // its own on a phone, so measure it instead of the section.
+    const width = this.canvas.clientWidth || this.root.clientWidth;
+    const height = this.canvas.clientHeight || this.root.clientHeight;
     if (!width || !height) return;
 
     const aspect = width / height;
-    const mobile = aspect < 0.85 || this.quality.mobile;
+    // Same breakpoint as the stylesheet: below it the stage becomes a card and
+    // the scene is framed as a small diorama rather than a full-bleed backdrop.
+    const stacked = window.matchMedia('(max-width: 820px)').matches;
+    const mobile = stacked || aspect < 0.85 || this.quality.mobile;
 
     this.camera.aspect = aspect;
     this.camera.fov = mobile ? 58 : 42;
-    this.camera.position.z = mobile ? 13.4 : 10.2;
+    // The card frames the pile as a diorama, so the camera sits much closer
+    // than it does when the whole hero is the viewport.
+    this.camera.position.z = stacked ? 6.2 : mobile ? 13.4 : 10.2;
     this.camera.updateProjectionMatrix();
 
     const halfHeight = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * this.camera.position.z;
     const halfWidth = halfHeight * aspect;
-    this.center.set(mobile ? 0 : halfWidth * 0.34, mobile ? 0.35 : -0.15, 0);
+    this.center.set(stacked ? 0 : mobile ? 0 : halfWidth * 0.34, stacked ? -0.35 : mobile ? 0.35 : -0.15, 0);
     if (this.hotspot) this.hotspot.position.x = this.center.x - 1.5;
     const pileScale = mobile ? 1 : clamp(aspect / 1.68, 0.86, 1.16);
     this.junk.group.scale.setScalar(pileScale);
-    this.junk.group.position.set(this.center.x, mobile ? -2.1 : 0.34, 0);
+    // On desktop the heap sits on the yard; on a phone it used to be dropped
+    // below the floor so it would hide behind the copy. In the card it stands
+    // on the same ground as the truck again.
+    this.junk.group.position.set(this.center.x, stacked ? -0.25 : mobile ? -2.1 : 0.34, 0);
 
     this.renderer.setSize(width, height, false);
     if (this.composer) {
@@ -711,6 +721,7 @@ export class HeroExperience {
     }
 
     this.mobile = mobile;
+    this.stacked = stacked;
 
     if (this.truck) {
       // The real truck is photographed in a long 3.2:1 profile — much wider
@@ -727,7 +738,12 @@ export class HeroExperience {
 
       let scale;
       let targetX;
-      if (mobile) {
+      if (stacked) {
+        // Inside the card the truck is the subject: it parks across the front
+        // of the pile, sized to the card width.
+        scale = clamp((width * 0.86) / (px * unitWidth), 0.34, 0.92);
+        targetX = lookX;
+      } else if (mobile) {
         // No room beside the copy on a phone: the truck parks centred behind
         // the trust row and reads as scene, not as a floating sticker.
         scale = clamp((width * 0.92) / (px * unitWidth), 0.3, 0.44);
@@ -745,8 +761,9 @@ export class HeroExperience {
       }
 
       this.truck.scale.setScalar(scale);
-      this.truckTarget.set(targetX, -2.55, 0.6);
-      this.truckStart.set(targetX + (mobile ? 7 : 8), -2.55, 1.2);
+      const truckY = -2.55;
+      this.truckTarget.set(targetX, truckY, 0.6);
+      this.truckStart.set(targetX + (mobile ? 7 : 8), truckY, 1.2);
       // Keep the contact shadow the width of the truck at any scale.
       const shadowScale = (unitWidth * scale) / 7.2;
       this.truckShadow.scale.set(shadowScale, shadowScale, 1);
@@ -961,14 +978,22 @@ export class HeroExperience {
     const parallaxX = this.ndc.x * (this.mobile ? 0.12 : 0.3);
     const parallaxY = this.ndc.y * (this.mobile ? 0.08 : 0.16);
 
+    // The card is a close-up diorama, so the camera keeps a much shorter leash
+    // to it than the full-bleed desktop and phone backdrops do.
+    const restZ = this.stacked ? 6.2 : this.mobile ? 13.4 : 10.2;
     const targetX = parallaxX;
-    const targetY = 1.05 + parallaxY + scroll * 0.35 + (this.finished ? 0.15 : 0);
-    const targetZ = (this.mobile ? 13.4 : 10.2) + scroll * 1.6 + (this.finished ? -0.4 : 0);
+    const targetY = (this.stacked ? 0.85 : 1.05) + parallaxY
+      + scroll * (this.stacked ? 0.12 : 0.35) + (this.finished ? 0.15 : 0);
+    const settle = this.finished ? 1 : 0;
+    const targetZ = restZ + scroll * (this.stacked ? 0.3 : 1.6) - (this.stacked ? 0.9 : 0.4) * settle;
 
     this.camera.position.x = damp(this.camera.position.x, targetX, 3, dt);
     this.camera.position.y = damp(this.camera.position.y, targetY, 3, dt);
     this.camera.position.z = damp(this.camera.position.z, targetZ, 2.4, dt);
-    this.camera.lookAt(this.center.x * 0.25, this.center.y - 0.1, 0);
+    // On the card, tilt down as the truck arrives so it settles in the middle
+    // of the frame instead of leaving the top half empty.
+    const tilt = this.stacked ? 0.55 * settle : 0;
+    this.camera.lookAt(this.center.x * 0.25, this.center.y - 0.1 - tilt, 0);
 
     this.background.position.copy(this.camera.position);
     this.background.rotation.y += dt * 0.005;

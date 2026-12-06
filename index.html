@@ -529,7 +529,6 @@
   <!-- ===== HERO ===== -->
   <section class="hero" id="home" aria-label="Home">
     <div class="hero-bg">
-      <canvas class="hero-canvas" aria-hidden="true"></canvas>
       <div class="hero-bg-image hero-bg-image--1"></div>
       <div class="hero-bg-image hero-bg-image--2"></div>
       <div class="hero-scrim" aria-hidden="true"></div>
@@ -564,16 +563,22 @@
         </div>
       </div>
     </div>
-    <div class="hero-hud" id="heroHud" role="group" aria-label="Interactive junk clearing demo">
-      <div class="hud-head">
-        <span class="hud-label" data-hud-label>MESS LEVEL</span>
-        <span class="hud-value" data-hud-value>0%</span>
+    <div class="hero-stage" id="heroStage">
+      <div class="hero-view">
+        <canvas class="hero-canvas" aria-hidden="true"></canvas>
+        <span class="hero-stage-tag" aria-hidden="true"><i></i>Live 3D</span>
       </div>
-      <div class="hud-bar" role="progressbar" aria-label="Junk cleared" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-hud-progress>
-        <i data-hud-bar></i>
+      <div class="hero-hud" id="heroHud" role="group" aria-label="Interactive junk clearing demo">
+        <div class="hud-head">
+          <span class="hud-label" data-hud-label>MESS LEVEL</span>
+          <span class="hud-value" data-hud-value>0%</span>
+        </div>
+        <div class="hud-bar" role="progressbar" aria-label="Junk cleared" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-hud-progress>
+          <i data-hud-bar></i>
+        </div>
+        <p class="hud-hint" data-hud-hint>Move your cursor through the pile</p>
+        <button type="button" class="hud-button" data-hud-button>Clear it all</button>
       </div>
-      <p class="hud-hint" data-hud-hint>Move your cursor through the pile</p>
-      <button type="button" class="hud-button" data-hud-button>Clear it all</button>
     </div>
 
     <div class="hero-scroll-hint">

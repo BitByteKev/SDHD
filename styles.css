@@ -3227,6 +3227,44 @@ button, a, input, select, textarea, summary { -webkit-tap-highlight-color: trans
   pointer-events: none;
 }
 
+/* The stage is a full-hero layer on desktop: the canvas paints behind the
+   copy and the HUD sits in the flex flow under it. On a phone it becomes its
+   own card, so the 3D never has text on top of it. `display: contents` keeps
+   the desktop layout byte-identical to the pre-card markup. */
+.hero-stage,
+.hero-view { display: contents; }
+
+.hero-stage-tag {
+  display: none;
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 4;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-family: var(--font-heading);
+  font-size: .6rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  background: rgba(8,7,13,.72);
+  border: 1px solid rgba(182,255,77,.34);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  pointer-events: none;
+}
+
+.hero-stage-tag i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 10px rgba(182,255,77,.9);
+}
+
 .hero--3d .hero-canvas { display: block; opacity: 0; transition: opacity .8s ease; }
 .hero--3d.hero--ready .hero-canvas { opacity: 1; }
 .hero--3d { background: #06050b; }
@@ -3496,15 +3534,56 @@ button, a, input, select, textarea, summary { -webkit-tap-highlight-color: trans
       linear-gradient(180deg, rgba(5,4,10,.92) 0%, rgba(5,4,10,.64) 24%, rgba(5,4,10,.52) 46%, rgba(5,4,10,.34) 62%, rgba(5,4,10,.58) 82%, rgba(5,4,10,.88) 100%),
       radial-gradient(120% 80% at 50% 30%, rgba(5,4,10,.5) 0%, rgba(5,4,10,0) 70%);
   }
-  .hero--3d { padding: 92px 0 40px; min-height: 100svh; }
+  .hero--3d { padding: 88px 0 34px; min-height: 0; justify-content: flex-start; }
   .hero--3d .hero-layout { grid-template-columns: minmax(0, 1fr); }
+  /* The pile gets its own card instead of sitting under the headline. */
+  .hero--3d .hero-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+    width: min(100% - 28px, 520px);
+    margin: 22px auto 0;
+  }
+  .hero--3d .hero-view {
+    display: block;
+    position: relative;
+    height: clamp(290px, 43svh, 390px);
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid rgba(182,255,77,.16);
+    background:
+      radial-gradient(120% 90% at 50% 6%, rgba(139,77,255,.24), transparent 62%),
+      linear-gradient(180deg, #0b0916 0%, #06050b 100%);
+    box-shadow: 0 26px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .hero--3d .hero-view::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 52%;
+    background: linear-gradient(180deg, rgba(5,4,10,0) 0%, rgba(5,4,10,.68) 100%);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .hero--3d .hero-stage-tag { display: inline-flex; }
+  /* The controls live under the card, never on top of the render. */
+  .hero--3d .hero-hud {
+    position: static;
+    width: 100%;
+    margin: 0;
+    padding: 12px 14px 11px;
+  }
+  /* No text sits over the render any more, so the scrim that used to dim the
+     truck behind the copy would only muddy the card. */
+  .hero--3d .hero-scrim { display: none; }
   .hero--3d .hero-content h1 { font-size: clamp(2.2rem, 9.4vw, 2.9rem); margin-bottom: 14px; }
   .hero--3d .hero-badge { margin-bottom: 18px; }
   .hero--3d .hero-sub { margin-bottom: 20px; font-size: .95rem; }
   .hero--3d .hero-actions { margin-bottom: 12px; }
   .hero--3d .hero-trust { padding-top: 22px; gap: 18px; }
   .hero--3d .hero-scroll-hint { display: none; }
-  .hero-hud { margin-top: 18px; width: 100%; }
   .proof-strip-inner { flex-direction: column; align-items: flex-start; gap: 16px; }
   .proof-strip .hero-proof-title { flex: none; max-width: none; }
   .proof-strip-list { width: 100%; grid-template-columns: 1fr; gap: 0; }
