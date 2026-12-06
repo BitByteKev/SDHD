@@ -5,7 +5,7 @@
   <!-- ================== TIER 1: HOMEPAGE ================== -->
   <url>
     <loc>https://sdhaulinganddemo.com/</loc>
-    <lastmod>2026-09-08</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://sdhaulinganddemo.com/" />
@@ -15,7 +15,7 @@
 
   <url>
     <loc>https://sdhaulinganddemo.com/es/</loc>
-    <lastmod>2026-09-08</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://sdhaulinganddemo.com/" />
@@ -26,7 +26,7 @@
   <!-- ================== TIER 2: SERVICE HUB PAGES (sitelink candidates) ================== -->
   <url>
     <loc>https://sdhaulinganddemo.com/furniture-removal/</loc>
-    <lastmod>2026-08-12</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -97,12 +97,19 @@
 
   <url>
     <loc>https://sdhaulinganddemo.com/blog/</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <!-- ================== TIER 4: BLOG POSTS ================== -->
+  <url>
+    <loc>https://sdhaulinganddemo.com/blog/apartment-cleanouts-san-diego-property-managers/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
   <url>
     <loc>https://sdhaulinganddemo.com/blog/refrigerator-removal-san-diego-guide/</loc>
     <lastmod>2026-09-08</lastmod>
@@ -140,7 +147,7 @@
 
   <url>
     <loc>https://sdhaulinganddemo.com/blog/how-much-does-junk-removal-cost-san-diego/</loc>
-    <lastmod>2026-09-08</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

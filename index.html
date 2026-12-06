@@ -529,8 +529,10 @@
   <!-- ===== HERO ===== -->
   <section class="hero" id="home" aria-label="Home">
     <div class="hero-bg">
+      <canvas class="hero-canvas" aria-hidden="true"></canvas>
       <div class="hero-bg-image hero-bg-image--1"></div>
       <div class="hero-bg-image hero-bg-image--2"></div>
+      <div class="hero-scrim" aria-hidden="true"></div>
     </div>
     <div class="container hero-content hero-content--split">
       <div class="hero-layout">
@@ -560,19 +562,35 @@
             </div>
           </div>
         </div>
-        <aside class="hero-proof" aria-label="Why choose San Diego Hauling and Demo">
-          <p class="hero-proof-title">You approve the price before we start.</p>
-          <ul>
-            <li><span aria-hidden="true">✓</span><strong>Licensed contractor</strong><small>CA #1135398 · D-63</small></li>
-            <li><span aria-hidden="true">✓</span><strong>Upfront, all-in pricing</strong><small>No hidden disposal fees</small></li>
-            <li><span aria-hidden="true">✓</span><strong>Same-day when available</strong><small>Mon–Sat, 8am–7pm</small></li>
-          </ul>
-        </aside>
       </div>
     </div>
+    <div class="hero-hud" id="heroHud" role="group" aria-label="Interactive junk clearing demo">
+      <div class="hud-head">
+        <span class="hud-label" data-hud-label>MESS LEVEL</span>
+        <span class="hud-value" data-hud-value>0%</span>
+      </div>
+      <div class="hud-bar" role="progressbar" aria-label="Junk cleared" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-hud-progress>
+        <i data-hud-bar></i>
+      </div>
+      <p class="hud-hint" data-hud-hint>Move your cursor through the pile</p>
+      <button type="button" class="hud-button" data-hud-button>Clear it all</button>
+    </div>
+
     <div class="hero-scroll-hint">
       <span>Scroll to explore</span>
       <div class="scroll-arrow"></div>
+    </div>
+  </section>
+
+  <!-- ===== TRUST STRIP ===== -->
+  <section class="proof-strip" aria-label="Why choose San Diego Hauling and Demo">
+    <div class="container proof-strip-inner">
+      <p class="hero-proof-title">You approve the price before we start.</p>
+      <ul class="proof-strip-list">
+        <li><span aria-hidden="true">✓</span><div><strong>Licensed contractor</strong><small>CA #1135398 · D-63</small></div></li>
+        <li><span aria-hidden="true">✓</span><div><strong>Upfront, all-in pricing</strong><small>No hidden disposal fees</small></div></li>
+        <li><span aria-hidden="true">✓</span><div><strong>Same-day when available</strong><small>Mon–Sat, 8am–7pm</small></div></li>
+      </ul>
     </div>
   </section>
 
@@ -590,25 +608,74 @@
   <section class="section section-alt" id="recent-work" aria-label="Real job results">
     <div class="container">
       <div class="section-header"><span class="section-label">See the difference</span><h2>From piled up to cleared out.</h2><p>A real cleanup from our gallery. The same space, before and after our crew’s work.</p></div>
-      <div class="result-pair">
-        <figure><img src="before.webp" alt="Property before cleanup, with piled junk and debris" width="1200" height="1600" loading="lazy" /><figcaption>Before · Junk and debris awaiting removal</figcaption></figure>
-        <figure><img src="after.webp" alt="The same property after junk and debris removal" width="1200" height="1600" loading="lazy" /><figcaption>After · Debris removed and space cleared</figcaption></figure>
+      <div class="compare" data-compare>
+        <div class="compare-frame" data-compare-frame>
+          <img class="compare-img" src="after.webp" alt="The same property after junk and debris removal" width="1200" height="1600" loading="lazy" />
+          <div class="compare-clip" data-compare-clip>
+            <img class="compare-img" src="before.webp" alt="Property before cleanup, with piled junk and debris" width="1200" height="1600" loading="lazy" />
+          </div>
+          <span class="compare-tag compare-tag--before">Before</span>
+          <span class="compare-tag compare-tag--after">After</span>
+          <div class="compare-handle" data-compare-handle aria-hidden="true"><span></span></div>
+          <input class="compare-input" type="range" min="0" max="100" value="52" step="1" aria-label="Drag to compare the before and after photos" data-compare-range />
+        </div>
+        <p class="compare-caption">Drag the handle — the same driveway, before and after our crew.</p>
       </div>
       <p class="refresh-link"><a href="/gallery/">Explore our job photos and fleet →</a></p>
     </div>
   </section>
-  <section class="section" id="pricing" aria-label="Junk removal pricing">
+  <section class="section pricing-3d" id="pricing" aria-label="Junk removal pricing">
     <div class="container">
-      <div class="section-header"><span class="section-label">Know what to expect</span><h2>Pricing starts with what needs to go.</h2><p>These are pickup-truck load examples for ordinary junk. Text photos for an estimate; approve the final price before work starts.</p></div>
-      <div class="refresh-grid">
-        <article class="refresh-card"><div class="load-meter" aria-hidden="true"><i style="width:20%"></i></div><h3>Single item</h3><p class="refresh-price">From $99</p><p>Tell us the item and where it is located. Size, access, and material affect the quote.</p></article>
-        <article class="refresh-card"><div class="load-meter" aria-hidden="true"><i style="width:50%"></i></div><h3>Half pickup load</h3><p class="refresh-price">About $200</p><p>About half of a pickup bed by volume. Photos help us estimate your load.</p></article>
-        <article class="refresh-card"><div class="load-meter" aria-hidden="true"><i style="width:100%"></i></div><h3>Full pickup load</h3><p class="refresh-price">About $400</p><p>A pickup-bed load, not a full commercial hauling truck. Final pricing depends on the job.</p></article>
+      <div class="section-header pricing-head">
+        <span class="section-label">Know what to expect</span>
+        <h2>Pick a load. Watch the truck fill.</h2>
+        <p>These are pickup-truck load examples for ordinary junk. Text photos for an estimate; approve the final price before work starts.</p>
       </div>
-      <p class="pricing-explanation">Your upfront quote includes lifting, loading, hauling, and disposal for the agreed work. Concrete, dirt, other heavy debris, and demolition are quoted separately. Tell us about stairs or difficult access. Load illustrations are approximate, not measured capacities.</p>
-      <p class="refresh-link"><a class="btn btn-primary" href="#contact">Get My Free Quote</a></p>
+
+      <div class="load-builder" id="loadBuilder">
+        <div class="load-stage" aria-hidden="true">
+          <canvas class="load-canvas"></canvas>
+          <span class="load-drag">Drag to spin</span>
+          <span class="load-badge">Live 3D</span>
+        </div>
+
+        <div class="load-panel">
+          <div class="load-tabs" role="tablist" aria-label="Choose a load size">
+            <button type="button" class="load-tab" role="tab" aria-selected="false"
+              data-load="single" data-price="From $99"
+              data-note="One item — a sofa, mattress, or appliance. We handle the lift and the disposal.">
+              <span class="load-tab-name">Single item</span>
+              <span class="load-tab-price">From $99</span>
+            </button>
+            <button type="button" class="load-tab is-active" role="tab" aria-selected="true"
+              data-load="half" data-price="About $200"
+              data-note="About half of a pickup bed by volume. Photos help us estimate your load.">
+              <span class="load-tab-name">Half load</span>
+              <span class="load-tab-price">About $200</span>
+            </button>
+            <button type="button" class="load-tab" role="tab" aria-selected="false"
+              data-load="full" data-price="About $400"
+              data-note="A full pickup-bed load — not a commercial hauling truck. Final pricing depends on the job.">
+              <span class="load-tab-name">Full load</span>
+              <span class="load-tab-price">About $400</span>
+            </button>
+          </div>
+
+          <div class="load-readout">
+            <span class="load-readout-label">Your estimate</span>
+            <strong data-load-price>About $200</strong>
+          </div>
+          <p class="load-note" data-load-note>About half of a pickup bed by volume. Photos help us estimate your load.</p>
+
+          <a class="btn btn-primary load-cta" href="#contact">Get My Free Quote</a>
+          <p class="load-fine">Your upfront quote includes lifting, loading, hauling, and disposal for the agreed work. Stairs or difficult access? Tell us — we plan for it.</p>
+        </div>
+      </div>
+
+      <p class="pricing-explanation">Concrete, dirt, other heavy debris, and demolition are quoted separately. Load illustrations are approximate, not measured capacities.</p>
     </div>
   </section>
+
   <section class="section section-alt" id="services" aria-label="Services">
     <div class="container">
       <div class="section-header"><span class="section-label">How we can help</span><h2>Choose the help your property needs.</h2></div>
@@ -1008,6 +1075,7 @@
   <!-- Back to Top -->
   <button class="back-to-top" id="backToTop" aria-label="Back to top">&#8679;</button>
 
+  <script type="module" src="js/experience.min.js"></script>
   <script src="script.min.js" defer></script>
   <script src="reviews.min.js" defer></script>
 </body>

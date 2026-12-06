@@ -834,3 +834,88 @@ document.addEventListener('click', (e) => {
     init();
   }
 })();
+
+
+// ---- Before / after comparison ----
+(function () {
+  const compare = document.querySelector('[data-compare]');
+  if (!compare) return;
+  const frame = compare.querySelector('[data-compare-frame]');
+  const range = compare.querySelector('[data-compare-range]');
+  if (!frame || !range) return;
+
+  function setValue(value) {
+    const p = Math.max(0, Math.min(100, value));
+    frame.style.setProperty('--pos', p + '%');
+    range.value = String(Math.round(p));
+  }
+
+  range.addEventListener('input', () => setValue(Number(range.value)));
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    setValue(Number(range.value));
+    return;
+  }
+
+  let animated = false;
+  const io = new IntersectionObserver((entries) => {
+    if (!entries[0].isIntersecting || animated) return;
+    animated = true;
+    const start = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / 1100);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setValue(30 + eased * 24);
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    io.disconnect();
+  }, { threshold: 0.45 });
+  io.observe(frame);
+})();
+
+
+// ---- Scroll progress + section reveals ----
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const bar = document.createElement('div');
+  bar.className = 'scroll-progress';
+  bar.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(bar);
+
+  let ticking = false;
+  function updateBar() {
+    ticking = false;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+    bar.style.transform = 'scaleX(' + progress + ')';
+    bar.classList.toggle('is-on', window.scrollY > 60);
+  }
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(updateBar);
+  }, { passive: true });
+  updateBar();
+
+  const targets = Array.from(document.querySelectorAll(
+    '.section-header, .refresh-card, .crew-intro, .contact-grid, .service-area-text, .compare, .quote-process-step'
+  ));
+  if (!targets.length) return;
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-in');
+      io.unobserve(entry.target);
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -6% 0px' });
+
+  targets.forEach((el) => {
+    el.classList.add('reveal');
+    const siblings = el.parentElement ? Array.from(el.parentElement.children).indexOf(el) : 0;
+    el.style.transitionDelay = Math.min(4, Math.max(0, siblings)) * 70 + 'ms';
+    io.observe(el);
+  });
+})();
