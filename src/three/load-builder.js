@@ -449,12 +449,18 @@ export class LoadBuilder {
       const data = mesh.userData;
       if (!mesh.visible) continue;
       if (data.removing) {
-        // Unload by sinking the piece back through the bed side, where the
-        // truck photograph hides it — no fade, no pop.
+        // Unload by pulling the piece down into the bed: it sinks by its own
+        // poke (so its top passes the rail) while shrinking into the bed side.
+        // Shrinking matters — a tall item that only sank would drop out of the
+        // silhouette and reappear under the truck.
         data.removeT = (data.removeT || 0) + dt;
-        this.updateCargoTransform(mesh, -data.removeT * 3.6);
-        if (data.removeT > 0.55) {
+        const t = Math.min(1, data.removeT / 0.42);
+        const ease = t * t;
+        this.updateCargoTransform(mesh, -(data.bed.poke + 0.05) * ease);
+        mesh.scale.setScalar(Math.max(0.02, data.baseScale * (1 - ease)));
+        if (t >= 1) {
           mesh.visible = false;
+          mesh.scale.setScalar(data.baseScale);
           data.removing = false;
           data.removeT = 0;
         }
