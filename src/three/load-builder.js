@@ -1,10 +1,9 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createPhotoTruck, LOAD_TRUCK_ASPECT } from './truck.js';
-import { JUNK_TYPE_BY_NAME, createPropMesh } from './junk.js';
+import { createPropMesh } from './junk.js';
+import { buildSlots, createBedFrame, placeInBed } from './bed-load.js';
 import { clamp, damp, getQuality, makeRenderer, observeSize } from './util.js';
-
-const ROLL_AXIS = new THREE.Vector3(0, 0, 1);
 
 const TIERS = {
   single: { count: 1 },
@@ -14,81 +13,7 @@ const TIERS = {
 
 const TRUCK_HEIGHT = 3.2;
 const TRUCK_WIDTH = TRUCK_HEIGHT * LOAD_TRUCK_ASPECT;
-
-/* The truck is photographed in clean profile, so the bed is one line: the top
- * of the bed side, running from the cab to the tailgate. Cargo is placed
- * BEHIND that photograph: each item drops far enough that the bed wall covers
- * its base, then rises until its top clears the rail. This is how a loaded
- * pickup actually looks from the side — the wall hides everything below the
- * rail — and it costs nothing, because the truck cut-out already writes depth.
- * Ray moves toward and away from the camera are projection-invariant, so every
- * item stays welded to its spot on the bed at any tilt.
- */
-const BED_U = [0.589, 0.982];    // cab end → tailgate, in photo u
-const BED_V = [0.300, 0.320];    // top of the bed rail at those ends
-
-/* The load, in the order it gets thrown in, from the cab wall back.
- *   [prop, bx, poke, back]
- *   bx    0 = cab wall, 1 = tailgate
- *   poke  how far the top of the item clears the rail, in world units
- *   back  how far behind the truck photograph the item sits
- * A full tier is 18 pieces in a ragged heap; `poke` is capped at 90% of the
- * item's own height so a base can never float in the gap above the rail.
- */
-const CARGO = [
-  ['sofa', 0.14, 0.94, 0.26],
-  ['bag', 0.30, 0.58, 0.34],
-  ['tire', 0.24, 0.74, 0.18],
-  ['fridge', 0.40, 0.92, 0.20],
-  ['box', 0.34, 0.48, 0.30],
-  ['tarp', 0.50, 0.74, 0.16],
-  ['bag', 0.45, 0.54, 0.32],
-  ['pallet', 0.60, 0.62, 0.14],
-  ['box', 0.55, 0.44, 0.28],
-  ['drywall', 0.68, 0.66, 0.17],
-  ['bag', 0.63, 0.52, 0.31],
-  ['can', 0.75, 0.60, 0.15],
-  ['box', 0.70, 0.44, 0.29],
-  ['tire', 0.83, 0.70, 0.16],
-  ['bag', 0.78, 0.50, 0.30],
-  ['bucket', 0.90, 0.58, 0.18],
-  ['bag', 0.86, 0.46, 0.28],
-  ['box', 0.92, 0.40, 0.20],
-];
-
-/** Bed coordinate (bx along the rail) → position on the photo. */
-function bedPoint(bx, out) {
-  const u = BED_U[0] + (BED_U[1] - BED_U[0]) * bx;
-  const v = BED_V[0] + (BED_V[1] - BED_V[0]) * bx;
-  return out.set((u - 0.5) * TRUCK_WIDTH, (1 - v) * TRUCK_HEIGHT, 0);
-}
-
-/** Turn the authored list into world-space slots in fill order. */
-function buildSlots() {
-  return CARGO.map(([name, bx, poke, back], index) => {
-    const type = JUNK_TYPE_BY_NAME[name];
-    if (!type) return null;
-
-    // Deterministic wobble so the pile looks handled, not extruded.
-    const jitter = Math.sin((index + 1) * 12.9898) * 0.5 + 0.5;
-    // Real objects are big: a sofa runs half the length of the bed. The old
-    // half-size props read like toys sitting on the rail.
-    const scale = 0.82 + jitter * 0.14;
-    const height = (type.size / type.aspect) * scale;
-
-    return {
-      type,
-      scale,
-      height,
-      bx,
-      back,
-      // Never show more than the top 88% of an item: the base stays behind
-      // the bed side, so nothing can float above the rail.
-      poke: Math.min(poke, height * 0.88),
-      roll: (jitter - 0.5) * 0.18,
-    };
-  }).filter(Boolean);
-}
+const BED = createBedFrame(TRUCK_HEIGHT, LOAD_TRUCK_ASPECT);
 
 /**
  * Interactive pricing visual: pick a load size and watch the pickup fill up.
@@ -112,12 +37,16 @@ export class LoadBuilder {
     this.autoRotate = 0;
     this.cameraQuat = new THREE.Quaternion();
     this.truckQuatInv = new THREE.Quaternion();
-    this.rollQuat = new THREE.Quaternion();
     this.camLocal = new THREE.Vector3();
     this.upLocal = new THREE.Vector3(0, 1, 0);
-    this.base = new THREE.Vector3();
-    this.aim = new THREE.Vector3();
     this.truckInv = new THREE.Matrix4();
+    // Shared frame vectors, handed straight to the bed-load geometry.
+    this.bedCtx = {
+      cameraQuat: this.cameraQuat,
+      truckQuatInv: this.truckQuatInv,
+      camLocal: this.camLocal,
+      upLocal: this.upLocal,
+    };
 
     this.init();
     window.__loadBuilder = this;
@@ -253,7 +182,7 @@ export class LoadBuilder {
 
   buildCargo() {
     this.cargo = [];
-    const slots = buildSlots();
+    const slots = buildSlots(BED);
     const rng = (() => {
       let s = 12345;
       return () => {
@@ -396,19 +325,7 @@ export class LoadBuilder {
    * ray move is projection-invariant, so the piece stays welded to its spot on
    * the bed while `lift` (the drop-in animation) rides up the screen. */
   updateCargoTransform(mesh, lift) {
-    const bed = mesh.userData.bed;
-
-    bedPoint(bed.bx, this.base);
-    this.base.y += bed.poke - bed.height * 0.5;
-
-    this.aim.copy(this.base).sub(this.camLocal).normalize();
-    // `aim` points away from the camera, so a positive push hides the piece
-    // behind the photograph. Lift is added after, in camera-up space.
-    this.base.addScaledVector(this.aim, bed.back).addScaledVector(this.upLocal, lift);
-    mesh.position.copy(this.base);
-
-    this.rollQuat.setFromAxisAngle(ROLL_AXIS, bed.roll);
-    mesh.quaternion.copy(this.truckQuatInv).multiply(this.cameraQuat).multiply(this.rollQuat);
+    placeInBed(mesh, mesh.userData.bed, BED, this.bedCtx, lift);
   }
 
   loop() {

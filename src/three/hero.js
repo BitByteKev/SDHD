@@ -7,6 +7,7 @@ import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { JunkField } from './junk.js';
+import { BedLoad } from './bed-load.js';
 import { createPhotoTruck } from './truck.js';
 import {
   clamp, damp, gradientTexture, isCoarsePointer, makeRenderer, observeSize, ringTexture,
@@ -508,6 +509,11 @@ export class HeroExperience {
     this.truck.rotation.y = 0;
     this.scene.add(this.truck);
 
+    // The junk that was swept off the yard ends up in the bed of the truck
+    // that hauls it away, poured in once the truck has parked.
+    this.cargo = new BedLoad(this.truck, { count: 18 });
+    this.cargoStarted = false;
+
     this.truckStart = new THREE.Vector3();
     this.truckTarget = new THREE.Vector3();
     this.truckProgress = 0;
@@ -887,6 +893,7 @@ export class HeroExperience {
     this.truckShadow.visible = true;
     this.truck.position.copy(this.truckStart);
     this.truck.rotation.y = 0;
+    this.cargo.reset();
     this.shockwave.visible = true;
     this.shockwave.position.copy(this.center);
     this.shockwave.scale.setScalar(0.4);
@@ -910,12 +917,14 @@ export class HeroExperience {
     this.finished = false;
     this.finishing = false;
     this.pendingCaptures = [];
+    this.cargoStarted = false;
     this.junk.reset();
     this.root.classList.remove('is-cleared');
     this.shockwave.visible = false;
     if (this.truck) {
       this.truck.visible = false;
       this.truckShadow.visible = false;
+      this.cargo.reset();
       this.truck.position.copy(this.truckStart);
       this.truckBeams.forEach((beam) => { beam.intensity = 0; });
       if (this.headlightPool) this.headlightPool.material.opacity = 0;
@@ -991,7 +1000,7 @@ export class HeroExperience {
   updateTruck(dt, elapsed) {
     if (!this.truck || !this.finished) return;
 
-    this.truckProgress = Math.min(1, this.truckProgress + dt / 2.6);
+    this.truckProgress = Math.min(1, this.truckProgress + dt / 2.1);
     const t = this.truckProgress;
     const ease = 1 - Math.pow(1 - t, 3);
     this.truck.position.x = this.truckStart.x + (this.truckTarget.x - this.truckStart.x) * ease;
@@ -1012,6 +1021,16 @@ export class HeroExperience {
     this.truckShadow.position.x = this.truck.position.x + 0.1 * this.truck.scale.x;
     this.truckShadow.position.z = this.truck.position.z;
     this.truckShadow.material.opacity = 0.15 + t * 0.5;
+
+    // Once the truck is parked, the load drops into the bed piece by piece.
+    if (t > 0.85) {
+      if (this.cargo.done && !this.cargoStarted) {
+        this.cargo.start();
+        this.cargoStarted = true;
+      }
+      this.cargo.pour(dt);
+    }
+    this.cargo.update(this.camera);
 
     if (t < 0.85 && Math.random() < dt * 24) {
       this.sparks.burst(
