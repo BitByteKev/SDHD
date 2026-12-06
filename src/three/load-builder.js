@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { createPhotoTruck, TRUCK_ASPECT } from './truck.js';
+import { createPhotoTruck, LOAD_TRUCK_ASPECT } from './truck.js';
 import { JUNK_TYPE_BY_NAME, createPropMesh } from './junk.js';
 import { clamp, damp, getQuality, makeRenderer, observeSize } from './util.js';
 
@@ -13,106 +13,85 @@ const TIERS = {
 };
 
 const TRUCK_HEIGHT = 3.2;
-const TRUCK_WIDTH = TRUCK_HEIGHT * TRUCK_ASPECT;
+const TRUCK_WIDTH = TRUCK_HEIGHT * LOAD_TRUCK_ASPECT;
 
-/* The truck is a photograph of a flatbed seen almost edge-on, so the deck is
- * only a thin band of pixels. Cargo is therefore laid out in *photo*
- * coordinates — bx along the bed, by across its width — and each item is
- * pushed along the view ray. Moving along that ray leaves an item's projected
- * position untouched, so the base of every box stays welded to the deck while
- * the load still gets real depth ordering in the scene.
+/* The truck is photographed in clean profile, so the bed is one line: the top
+ * of the bed side, running from the cab to the tailgate. Cargo is placed
+ * BEHIND that photograph: each item drops far enough that the bed wall covers
+ * its base, then rises until its top clears the rail. This is how a loaded
+ * pickup actually looks from the side — the wall hides everything below the
+ * rail — and it costs nothing, because the truck cut-out already writes depth.
+ * Ray moves toward and away from the camera are projection-invariant, so every
+ * item stays welded to its spot on the bed at any tilt.
  */
-const BED_U = [0.695, 0.955];        // headboard → tailgate, in photo u
-const DECK_FAR_V = [0.358, 0.381];   // far edge of the deck surface
-const DECK_NEAR_V = [0.457, 0.492];  // near edge (lips over the side skirt)
+const BED_U = [0.589, 0.982];    // cab end → tailgate, in photo u
+const BED_V = [0.300, 0.320];    // top of the bed rail at those ends
 
-// What gets loaded: three items per column, column by column from the
-// headboard back, so a half load reads as a heap against the headboard.
-const CARGO_ORDER = [
-  'sofa', 'box', 'bag',
-  'cardboard', 'bag', 'can',
-  'tire', 'box', 'bag',
-  'plank', 'bag', 'box',
-  'cardboard', 'bag', 'tire',
-  'box', 'tarp', 'can',
+/* The load, in the order it gets thrown in, from the cab wall back.
+ *   [prop, bx, poke, back]
+ *   bx    0 = cab wall, 1 = tailgate
+ *   poke  how far the top of the item clears the rail, in world units
+ *   back  how far behind the truck photograph the item sits
+ * A full tier is 18 pieces in a ragged heap; `poke` is capped at 90% of the
+ * item's own height so a base can never float in the gap above the rail.
+ */
+const CARGO = [
+  ['sofa', 0.14, 0.94, 0.26],
+  ['bag', 0.30, 0.58, 0.34],
+  ['tire', 0.24, 0.74, 0.18],
+  ['fridge', 0.40, 0.92, 0.20],
+  ['box', 0.34, 0.48, 0.30],
+  ['tarp', 0.50, 0.74, 0.16],
+  ['bag', 0.45, 0.54, 0.32],
+  ['pallet', 0.60, 0.62, 0.14],
+  ['box', 0.55, 0.44, 0.28],
+  ['drywall', 0.68, 0.66, 0.17],
+  ['bag', 0.63, 0.52, 0.31],
+  ['can', 0.75, 0.60, 0.15],
+  ['box', 0.70, 0.44, 0.29],
+  ['tire', 0.83, 0.70, 0.16],
+  ['bag', 0.78, 0.50, 0.30],
+  ['bucket', 0.90, 0.58, 0.18],
+  ['bag', 0.86, 0.46, 0.28],
+  ['box', 0.92, 0.40, 0.20],
 ];
 
-const COLUMN_BX = [0.2, 0.34, 0.48, 0.62, 0.77, 0.92];
-// The deck is almost edge-on, so `by` stays in the near half of the band:
-// junk parked on the far edge reads as hovering over the empty bed.
-const COLUMN_BY = [0.9, 0.74, 0.92, 0.72, 0.86, 0.78];
-const COLUMN_STACK = 3;
-
-/** Photo coordinate on the deck surface → position on the truck quad. */
-function bedPoint(bx, by, out) {
+/** Bed coordinate (bx along the rail) → position on the photo. */
+function bedPoint(bx, out) {
   const u = BED_U[0] + (BED_U[1] - BED_U[0]) * bx;
-  const far = DECK_FAR_V[0] + (DECK_FAR_V[1] - DECK_FAR_V[0]) * bx;
-  const near = DECK_NEAR_V[0] + (DECK_NEAR_V[1] - DECK_NEAR_V[0]) * bx;
-  const v = far + (near - far) * by;
+  const v = BED_V[0] + (BED_V[1] - BED_V[0]) * bx;
   return out.set((u - 0.5) * TRUCK_WIDTH, (1 - v) * TRUCK_HEIGHT, 0);
 }
 
-/* How the bed fills: a full row across the deck, then the second row stacked
- * on the first, then the third. Slots are numbered layer-major so a partial
- * tier never shows an item resting on thin air. */
+/** Turn the authored list into world-space slots in fill order. */
 function buildSlots() {
-  const slots = [];
-  let index = 0;
+  return CARGO.map(([name, bx, poke, back], index) => {
+    const type = JUNK_TYPE_BY_NAME[name];
+    if (!type) return null;
 
-  COLUMN_BX.forEach((bx, column) => {
-    let stack = 0;
-    for (let level = 0; level < COLUMN_STACK; level += 1) {
-      const type = JUNK_TYPE_BY_NAME[CARGO_ORDER[index % CARGO_ORDER.length]];
-      if (!type) return;
+    // Deterministic wobble so the pile looks handled, not extruded.
+    const jitter = Math.sin((index + 1) * 12.9898) * 0.5 + 0.5;
+    // Real objects are big: a sofa runs half the length of the bed. The old
+    // half-size props read like toys sitting on the rail.
+    const scale = 0.82 + jitter * 0.14;
+    const height = (type.size / type.aspect) * scale;
 
-      // Deterministic wobble so the pile looks handled, not extruded.
-      const jitter = Math.sin((index + 1) * 12.9898) * 0.5 + 0.5;
-      // Sized against the bed in the photograph, not against the truck: the
-      // deck is foreshortened, so a 0.5-wide box would swallow a third of it.
-      const scale = 0.38 + jitter * 0.1;
-      const height = (type.size / type.aspect) * scale;
-      // Stacks lean back slightly, and each column sits a little further back
-      // than the one in front of it, like a heap thrown onto the deck.
-      const by = clamp(COLUMN_BY[column] + (1 - level) * 0.05, 0.06, 0.97);
-
-      slots[index] = {
-        type,
-        scale,
-        bx: bx + (jitter - 0.5) * 0.035,
-        by,
-        stack,
-        height,
-        // Depth along the view ray: items toward the front of the bed sit
-        // closer to the camera, so they draw over the ones behind them.
-        depth: 0.05 + by * 0.2,
-      };
-      stack += height * 0.86;
-      index += 1;
-    }
-  });
-  return slots;
-}
-
-/** Soft contact shadow so each item bites into the deck below it. */
-let shadowTexture = null;
-function getShadowTexture() {
-  if (shadowTexture) return shadowTexture;
-  const canvas = document.createElement('canvas');
-  canvas.width = 128;
-  canvas.height = 64;
-  const ctx = canvas.getContext('2d');
-  const grad = ctx.createRadialGradient(64, 32, 2, 64, 32, 62);
-  grad.addColorStop(0, 'rgba(0,0,0,0.55)');
-  grad.addColorStop(0.55, 'rgba(0,0,0,0.28)');
-  grad.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 128, 64);
-  shadowTexture = new THREE.CanvasTexture(canvas);
-  return shadowTexture;
+    return {
+      type,
+      scale,
+      height,
+      bx,
+      back,
+      // Never show more than the top 88% of an item: the base stays behind
+      // the bed side, so nothing can float above the rail.
+      poke: Math.min(poke, height * 0.88),
+      roll: (jitter - 0.5) * 0.18,
+    };
+  }).filter(Boolean);
 }
 
 /**
- * Interactive pricing visual: pick a load size and watch the flatbed fill up.
+ * Interactive pricing visual: pick a load size and watch the pickup fill up.
  * The truck and every piece of cargo are photographs, so the scene reads as a
  * real yard photo instead of a low-poly sketch.
  */
@@ -161,7 +140,7 @@ export class LoadBuilder {
     this.buildLights();
     this.buildGround();
 
-    this.truck = createPhotoTruck({ height: TRUCK_HEIGHT });
+    this.truck = createPhotoTruck({ height: TRUCK_HEIGHT, variant: 'load' });
     this.truck.position.set(0, 0.05, 0);
     this.scene.add(this.truck);
 
@@ -283,36 +262,20 @@ export class LoadBuilder {
       };
     })();
 
-    const shadowGeo = new THREE.PlaneGeometry(1, 0.34);
-    const shadowMat = new THREE.MeshBasicMaterial({
-      map: getShadowTexture(),
-      transparent: true,
-      depthWrite: false,
-      color: 0x000000,
-    });
-
     slots.forEach((slot, i) => {
       const mesh = createPropMesh(slot.type, slot.scale);
       const width = slot.type.size * slot.scale;
 
+      // Drawn after the truck, behind it: the photograph's depth buffer does
+      // the clipping, so each item disappears into the bed at the rail line.
       mesh.renderOrder = 2;
       mesh.visible = false;
       mesh.userData.bed = slot;
       mesh.userData.baseScale = width;
-      mesh.userData.width = width;
-      mesh.userData.roll = (rng() - 0.5) * 0.16;
-      mesh.userData.drop = 1.2 + rng() * 1.4;
-      mesh.userData.delay = i * 0.045;
-
-      // Shadow lives in the truck group, not on the item, so it stays pinned
-      // to the deck while the item is still falling into place.
-      const shadow = new THREE.Mesh(shadowGeo, shadowMat);
-      shadow.visible = false;
-      shadow.renderOrder = 1;
-      mesh.userData.shadow = shadow;
+      mesh.userData.drop = 1.1 + rng() * 0.7;
+      mesh.userData.delay = i * 0.05;
 
       this.truck.add(mesh);
-      this.truck.add(shadow);
       this.cargo.push(mesh);
     });
   }
@@ -369,25 +332,27 @@ export class LoadBuilder {
     this.cargoClock = immediate ? 10 : 0;
 
     this.cargo.forEach((mesh, index) => {
-      const shadow = mesh.userData.shadow;
+      const data = mesh.userData;
       if (index >= count) {
         if (immediate) {
           mesh.visible = false;
-          if (shadow) shadow.visible = false;
-        } else {
-          mesh.userData.removing = true;
+        } else if (mesh.visible) {
+          data.removeT = 0;
+          data.removing = true;
         }
       } else {
+        const wasVisible = mesh.visible;
         mesh.visible = true;
-        if (shadow) shadow.visible = true;
-        mesh.userData.removing = false;
-        mesh.userData.drop = 1.2 + (index % 7) * 0.18;
-        mesh.scale.setScalar(mesh.userData.baseScale);
-        mesh.userData.delay = index * 0.045;
+        data.removing = false;
+        data.removeT = 0;
+        mesh.scale.setScalar(data.baseScale);
         if (immediate) {
-          mesh.userData.drop = 0;
-          mesh.userData.delay = 0;
-          mesh.userData.removing = false;
+          data.drop = 0;
+          data.delay = 0;
+        } else if (!wasVisible) {
+          // Fresh pieces get tossed in from above the rail, one after another.
+          data.drop = 1.05 + (index % 6) * 0.16;
+          data.delay = index * 0.05;
         }
       }
     });
@@ -410,43 +375,39 @@ export class LoadBuilder {
     const aspect = width / height;
     const portrait = aspect < 1.15;
     this.camera.aspect = aspect;
-    this.camera.fov = portrait ? 36 : 29;
-    // Narrow stages need the camera further back so the truck never clips.
-    const fit = Math.max(1, 1.4 / Math.min(aspect, 1.4));
-    const dist = 9.8 * fit;
-    this.camera.position.set(dist * 0.09, dist * 0.24, dist * 0.97);
-    this.camera.lookAt(0.3, 1.52, 0);
+    this.camera.fov = portrait ? 32 : 30;
+
+    // Fit the photograph itself: the truck is trimmed to the vehicle, so it
+    // has no padding to absorb a misfit and must be framed explicitly.
+    const halfFov = (this.camera.fov * Math.PI) / 360;
+    const distV = TRUCK_HEIGHT / 2 / Math.tan(halfFov);
+    const distH = TRUCK_WIDTH / 2 / (Math.tan(halfFov) * aspect);
+    const dist = Math.max(distV, distH) * 1.06;
+    this.camera.position.set(0, 1.55 + dist * 0.075, dist);
+    this.camera.lookAt(0, 1.5, 0);
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height, false);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.quality.mobile ? 1.6 : 1.9));
   }
 
-  /* Seat one item on the deck and slide it toward the camera along the view
-   * ray. Ray moves are projection-invariant, so the base stays glued to the
-   * photograph while `lift` (the drop-in animation) rides up the screen. */
+  /* Drop one item into the bed. The item's top is placed `poke` above the
+   * photographed rail and the base hangs below it, behind the bed side, where
+   * the truck photograph covers it. Then slide it back along the view ray: a
+   * ray move is projection-invariant, so the piece stays welded to its spot on
+   * the bed while `lift` (the drop-in animation) rides up the screen. */
   updateCargoTransform(mesh, lift) {
     const bed = mesh.userData.bed;
-    const shadow = mesh.userData.shadow;
 
-    // Base of the stack, exactly on the photographed deck surface.
-    bedPoint(bed.bx, bed.by, this.base);
-    this.base.y += bed.stack;
+    bedPoint(bed.bx, this.base);
+    this.base.y += bed.poke - bed.height * 0.5;
 
-    if (shadow) {
-      shadow.position.copy(this.base);
-      this.aim.copy(this.base).sub(this.camLocal).normalize();
-      shadow.position.addScaledVector(this.aim, bed.depth * 0.92);
-      shadow.position.y -= mesh.userData.width * 0.05;
-      shadow.scale.setScalar(mesh.userData.width * 0.92);
-      shadow.quaternion.copy(this.truckQuatInv).multiply(this.cameraQuat);
-    }
-
-    this.base.y += bed.height * 0.5;
     this.aim.copy(this.base).sub(this.camLocal).normalize();
-    this.base.addScaledVector(this.aim, bed.depth).addScaledVector(this.upLocal, lift);
+    // `aim` points away from the camera, so a positive push hides the piece
+    // behind the photograph. Lift is added after, in camera-up space.
+    this.base.addScaledVector(this.aim, bed.back).addScaledVector(this.upLocal, lift);
     mesh.position.copy(this.base);
 
-    this.rollQuat.setFromAxisAngle(ROLL_AXIS, mesh.userData.roll);
+    this.rollQuat.setFromAxisAngle(ROLL_AXIS, bed.roll);
     mesh.quaternion.copy(this.truckQuatInv).multiply(this.cameraQuat).multiply(this.rollQuat);
   }
 
@@ -474,7 +435,7 @@ export class LoadBuilder {
     this.truckQuatInv.copy(this.truck.quaternion).invert();
 
     // The camera and the screen-up direction, expressed in truck space, so
-    // every item can be ray-cast onto the deck band of the photograph.
+    // every item can be ray-cast onto the rail line of the photograph.
     this.truck.updateMatrixWorld();
     this.truckInv.copy(this.truck.matrixWorld).invert();
     this.camLocal.setFromMatrixPosition(this.camera.matrixWorld)
@@ -488,12 +449,11 @@ export class LoadBuilder {
       const data = mesh.userData;
       if (!mesh.visible) continue;
       if (data.removing) {
+        // Unload by sinking the piece back through the bed side, where the
+        // truck photograph hides it — no fade, no pop.
         data.removeT = (data.removeT || 0) + dt;
-        const fall = data.removeT * 3.2;
-        this.updateCargoTransform(mesh, fall);
-        mesh.scale.multiplyScalar(Math.exp(-dt * 7));
-        if (data.shadow) data.shadow.visible = false;
-        if (data.removeT > 0.5) {
+        this.updateCargoTransform(mesh, -data.removeT * 3.6);
+        if (data.removeT > 0.55) {
           mesh.visible = false;
           data.removing = false;
           data.removeT = 0;
@@ -501,7 +461,7 @@ export class LoadBuilder {
         continue;
       }
       if (data.delay > this.cargoClock) continue;
-      if (data.drop > 0.001) data.drop = Math.max(0, data.drop - dt * 9);
+      if (data.drop > 0.001) data.drop = Math.max(0, data.drop - dt * 7);
       this.updateCargoTransform(mesh, data.drop);
     }
 

@@ -707,9 +707,43 @@ export class HeroExperience {
     this.mobile = mobile;
 
     if (this.truck) {
-      this.truck.scale.setScalar(mobile ? 0.42 : 0.62);
-      this.truckTarget.set(this.center.x + (mobile ? 0.15 : 0.25), -2.55, 0.6);
-      this.truckStart.set(this.center.x + (mobile ? 7 : 10), -2.55, 1.2);
+      // The real truck is photographed in a long 3.2:1 profile — much wider
+      // than the old 2:1 shot — so its size has to be measured against the
+      // room actually left beside the copy, not guessed with a fixed scale.
+      const truckHeight = 3.6;
+      const unitWidth = truckHeight * (this.truck.userData.aspect || 3.184);
+      const pxPerWorld = width / (2 * halfWidth);
+      const planeScale = this.camera.position.z / Math.max(1, this.camera.position.z - 0.62);
+      const px = pxPerWorld * planeScale;
+      const gap = 26;
+      const lookX = this.center.x * 0.25
+        * ((this.camera.position.z - 0.6) / this.camera.position.z);
+
+      let scale;
+      let targetX;
+      if (mobile) {
+        // No room beside the copy on a phone: the truck parks centred behind
+        // the trust row and reads as scene, not as a floating sticker.
+        scale = clamp((width * 0.92) / (px * unitWidth), 0.3, 0.44);
+        targetX = lookX;
+      } else {
+        const copy = this.root.querySelector('.hero-copy');
+        const copyRight = copy
+          ? copy.getBoundingClientRect().right - this.root.getBoundingClientRect().left
+          : 0;
+        const room = Math.max(width * 0.3, width - copyRight - gap * 2);
+        scale = clamp(room / (px * unitWidth), 0.3, 0.56);
+        // Right-align the truck in the space beside the copy.
+        targetX = lookX
+          + (width - gap - (unitWidth * scale * px) / 2 - width / 2) / px;
+      }
+
+      this.truck.scale.setScalar(scale);
+      this.truckTarget.set(targetX, -2.55, 0.6);
+      this.truckStart.set(targetX + (mobile ? 7 : 8), -2.55, 1.2);
+      // Keep the contact shadow the width of the truck at any scale.
+      const shadowScale = (unitWidth * scale) / 7.2;
+      this.truckShadow.scale.set(shadowScale, shadowScale, 1);
       if (!this.finished && !this.finishing) {
         this.truck.position.copy(this.truckStart);
       }
@@ -975,7 +1009,7 @@ export class HeroExperience {
     this.truckKey.intensity = t * 1.6;
     this.truckRimA.intensity = t * 2.4 * (0.8 + Math.sin(elapsed * 2.2) * 0.08);
     this.truckRimB.intensity = t * 1.7;
-    this.truckShadow.position.x = this.truck.position.x + 0.1;
+    this.truckShadow.position.x = this.truck.position.x + 0.1 * this.truck.scale.x;
     this.truckShadow.position.z = this.truck.position.z;
     this.truckShadow.material.opacity = 0.15 + t * 0.5;
 
