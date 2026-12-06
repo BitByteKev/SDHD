@@ -44,9 +44,9 @@ const CARGO = [
   ['box', 0.70, 0.44, 0.29],
   ['tire', 0.83, 0.70, 0.16],
   ['bag', 0.78, 0.50, 0.30],
-  ['bucket', 0.90, 0.58, 0.18],
-  ['bag', 0.86, 0.46, 0.28],
-  ['box', 0.92, 0.40, 0.20],
+  ['bucket', 0.865, 0.58, 0.18],
+  ['bag', 0.825, 0.46, 0.28],
+  ['box', 0.845, 0.40, 0.20],
 ];
 
 /* The authored numbers above are tuned against the pricing truck, which is 3.2
@@ -96,6 +96,8 @@ export function buildSlots(frame) {
 
 const _base = new THREE.Vector3();
 const _aim = new THREE.Vector3();
+const _rightAxis = new THREE.Vector3();
+const _upAxis = new THREE.Vector3();
 const _roll = new THREE.Quaternion();
 
 /**
@@ -107,19 +109,36 @@ const _roll = new THREE.Quaternion();
  * `ctx` carries the per-frame camera/truck space vectors:
  *   { cameraQuat, truckQuatInv, camLocal, upLocal }
  * and `lift` raises the item for the drop-in animation.
+ *
+ * `guardZ` (truck-local z of a tarp laid over the load) pushes the item back
+ * until its whole camera-facing quad sits behind that plane. A tilted truck
+ * turns the card's side edges toward the camera, so without the guard a sharp
+ * corner can cut through the drape.
  */
-export function placeInBed(mesh, slot, frame, ctx, lift = 0) {
+export function placeInBed(mesh, slot, frame, ctx, lift = 0, guardZ = null) {
   bedPoint(frame, slot.bx, _base);
   _base.y += slot.poke - slot.height * 0.5;
 
   _aim.copy(_base).sub(ctx.camLocal).normalize();
-  // `aim` points away from the camera, so a positive push hides the piece
-  // behind the photograph. Lift is added after, in camera-up space.
-  _base.addScaledVector(_aim, slot.back).addScaledVector(ctx.upLocal, lift);
-  mesh.position.copy(_base);
 
   _roll.setFromAxisAngle(ROLL_AXIS, slot.roll);
   mesh.quaternion.copy(ctx.truckQuatInv).multiply(ctx.cameraQuat).multiply(_roll);
+
+  // `aim` points away from the camera, so a positive push hides the piece
+  // behind the photograph. Lift is added after, in camera-up space.
+  _base.addScaledVector(_aim, slot.back).addScaledVector(ctx.upLocal, lift);
+
+  if (guardZ !== null) {
+    // How far the card's near corner reaches toward the camera, in truck space.
+    _rightAxis.set(1, 0, 0).applyQuaternion(mesh.quaternion);
+    _upAxis.set(0, 1, 0).applyQuaternion(mesh.quaternion);
+    const near = Math.abs(_rightAxis.z) * mesh.scale.x * 0.5
+      + Math.abs(_upAxis.z) * mesh.scale.y * 0.5;
+    const over = _base.z + near - (guardZ - 0.008);
+    if (over > 0) _base.addScaledVector(_aim, over / Math.max(0.25, -_aim.z));
+  }
+
+  mesh.position.copy(_base);
 }
 
 /**

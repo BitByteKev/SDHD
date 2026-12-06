@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createPhotoTruck, LOAD_TRUCK_ASPECT } from './truck.js';
 import { createPropMesh } from './junk.js';
-import { buildSlots, createBedFrame, placeInBed } from './bed-load.js';
+import { BED_U, buildSlots, createBedFrame, placeInBed } from './bed-load.js';
 import { clamp, damp, getQuality, makeRenderer, observeSize } from './util.js';
 
 const TIERS = {
@@ -14,6 +14,29 @@ const TIERS = {
 const TRUCK_HEIGHT = 3.2;
 const TRUCK_WIDTH = TRUCK_HEIGHT * LOAD_TRUCK_ASPECT;
 const BED = createBedFrame(TRUCK_HEIGHT, LOAD_TRUCK_ASPECT);
+
+/* A full load gets tarped: a photographed tarp drops onto the heap and ties the
+ * load down. It hangs just above the bed rail, slightly wider than the bed, and
+ * sits in front of the cargo but still behind the truck photo, so the bed wall
+ * clips it the same way it clips the junk. */
+const TARP_URL = new URL('../assets/tarp-cover.webp', import.meta.url).href;
+const BED_LENGTH = (BED_U[1] - BED_U[0]) * TRUCK_WIDTH;
+
+/* Wide enough to swallow the whole heap, and just wide enough: the tail end
+ * stops on the tailgate post, so the photograph — not the background — cuts
+ * the last fold. Any overhang there would float in mid-air past the back of
+ * the truck. The extra width all goes to the cab end, where the cab's
+ * silhouette does the cutting. */
+const TARP_WIDTH = BED_LENGTH * 1.126;
+const TARP_HEIGHT = BED_LENGTH * 0.345;
+/* The drape is drawn 16% taller than the height it is seated at, so its hem
+ * finishes below the bed rail and the truck's own bed wall trims it, even
+ * where the rail climbs toward the tailgate. */
+const TARP_DRAWN_HEIGHT = TARP_HEIGHT * 1.16;
+const TARP_CENTER = 0.414;                // in bed units: −0.15 → 0.98
+const TARP_DROP = 0.9;                    // drop height, kept below the cab roof so
+                                          // the tarp is laid into the bed rather than
+                                          // floating over the truck
 
 /**
  * Interactive pricing visual: pick a load size and watch the pickup fill up.
@@ -207,6 +230,126 @@ export class LoadBuilder {
       this.truck.add(mesh);
       this.cargo.push(mesh);
     });
+
+    this.buildTarp();
+  }
+
+  /* The tarp that ties a full load down. One photographed tarp, dropped in
+   * once the last piece has landed. */
+  buildTarp() {
+    this.tarpMaterial = new THREE.MeshBasicMaterial({
+      transparent: true,
+      alphaTest: 0.28,
+      depthWrite: true,
+      toneMapped: true,
+      fog: false,
+      side: THREE.DoubleSide,
+    });
+
+    new THREE.TextureLoader().load(TARP_URL, (texture) => {
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = 4;
+      this.tarpMaterial.map = texture;
+      this.tarpMaterial.needsUpdate = true;
+    });
+
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), this.tarpMaterial);
+    mesh.scale.set(TARP_WIDTH, TARP_DRAWN_HEIGHT, 1);
+    // Over the cargo (which sits further back) but still behind the truck.
+    mesh.renderOrder = 3;
+    mesh.visible = false;
+    this.tarp = mesh;
+    this.tarpSlot = {
+      bx: TARP_CENTER,
+      poke: TARP_HEIGHT,     // top of the drape sits at this height over the rail
+      height: TARP_DRAWN_HEIGHT,
+      // Near the photo plane, but clearly in front of the nearest item (0.14):
+      // the tarp lies flat in the truck's plane while cargo stays camera-facing,
+      // so a small gap is what keeps item corners from cutting through it.
+      back: 0.03,
+      roll: 0,
+    };
+    this.tarpState = 'off';
+    this.tarpT = 0;
+    this.tarpLift = 0;
+    // Truck-local z of the drape while it is up; cargo is pushed behind it.
+    this.tarpZ = null;
+    this.truck.add(mesh);
+  }
+
+  /** Drop, hold and peel the tarp. Full loads only. */
+  updateTarp(dt) {
+    if (this.tarpState === 'off') {
+      this.tarp.visible = false;
+      this.tarpZ = null;
+      return;
+    }
+
+    if (this.tarpState === 'waiting') {
+      // Only once every piece has landed: the tarp covers a finished stack.
+      const settled = (this.cargo.length - 1) * 0.05 + 0.6;
+      if (this.cargoClock < settled) {
+        this.tarp.visible = false;
+        return;
+      }
+      this.tarpState = 'falling';
+      this.tarpT = 0;
+    }
+
+    this.tarp.visible = true;
+
+    if (this.tarpState === 'falling') {
+      this.tarpT = Math.min(1, this.tarpT + dt / 0.5);
+      const t = this.tarpT;
+      const fall = 1 - t;
+      this.tarpLift = TARP_DROP * fall * fall;
+      // It comes down bunched and spreads out over the load as it lands, which
+      // reads as a tarp being thrown on rather than a card sliding down.
+      const spread = 0.8 + 0.2 * t;
+      this.tarp.scale.set(TARP_WIDTH * spread, TARP_DRAWN_HEIGHT, 1);
+      this.tarpMaterial.opacity = Math.min(1, t / 0.18);
+      if (t >= 1) {
+        this.tarpLift = 0;
+        this.tarpT = 0;
+        this.tarpState = 'settling';
+      }
+    } else if (this.tarpState === 'settling') {
+      // The weight of the drape: a short squash as it beds onto the stack,
+      // then it relaxes. Keeps the landing from looking pasted on.
+      this.tarpT = Math.min(1, this.tarpT + dt / 0.34);
+      const t = this.tarpT;
+      const squash = Math.sin(t * Math.PI) * (1 - t);
+      this.tarp.scale.set(TARP_WIDTH, TARP_DRAWN_HEIGHT * (1 - 0.055 * squash), 1);
+      this.tarpLift = 0;
+      if (t >= 1) {
+        this.tarp.scale.set(TARP_WIDTH, TARP_DRAWN_HEIGHT, 1);
+        this.tarpState = 'on';
+      }
+    } else if (this.tarpState === 'lifting') {
+      this.tarpT = Math.min(1, this.tarpT + dt / 0.35);
+      const t = this.tarpT;
+      this.tarpLift = 1.6 * t * t;
+      this.tarpMaterial.opacity = 1 - t;
+      this.tarp.scale.set(TARP_WIDTH, TARP_DRAWN_HEIGHT, 1);
+      if (t >= 1) {
+        this.tarp.visible = false;
+        this.tarpState = 'off';
+        this.tarpMaterial.opacity = 1;
+        this.tarpLift = 0;
+      }
+    } else {
+      this.tarpLift = 0;
+      this.tarpMaterial.opacity = 1;
+    }
+
+    placeInBed(this.tarp, this.tarpSlot, BED, this.bedCtx, this.tarpLift);
+    // The tarp lies in the truck's own photo plane, not the camera's. When the
+    // truck tilts, the bed's ends sit at different depths; a billboarded card
+    // keeps one depth and ends up behind the load at the near end of the bed.
+    this.tarp.quaternion.identity();
+    // Every piece of cargo is told to stay behind this plane while the drape
+    // is up, so no corner can cut through it at the extremes of the tilt.
+    this.tarpZ = this.tarp.visible ? this.tarp.position.z : null;
   }
 
   bindEvents() {
@@ -286,6 +429,26 @@ export class LoadBuilder {
       }
     });
 
+    // A full load gets tarped; any other load peels the tarp off.
+    this.tarp.scale.set(TARP_WIDTH, TARP_DRAWN_HEIGHT, 1);
+    if (tier === 'full') {
+      // Reduced motion: no drop, the tarp is simply already tied down.
+      this.tarpState = this.reduced ? 'on' : 'waiting';
+      this.tarpT = 0;
+      this.tarpLift = 0;
+      this.tarpMaterial.opacity = 1;
+    } else if (this.tarpState !== 'off') {
+      if (this.reduced) {
+        this.tarp.visible = false;
+        this.tarpState = 'off';
+        this.tarpMaterial.opacity = 1;
+        this.tarpLift = 0;
+      } else {
+        this.tarpState = 'lifting';
+        this.tarpT = 0;
+      }
+    }
+
     for (const button of this.root.querySelectorAll('[data-load]')) {
       const active = button.dataset.load === tier;
       button.setAttribute('aria-selected', active ? 'true' : 'false');
@@ -325,7 +488,7 @@ export class LoadBuilder {
    * ray move is projection-invariant, so the piece stays welded to its spot on
    * the bed while `lift` (the drop-in animation) rides up the screen. */
   updateCargoTransform(mesh, lift) {
-    placeInBed(mesh, mesh.userData.bed, BED, this.bedCtx, lift);
+    placeInBed(mesh, mesh.userData.bed, BED, this.bedCtx, lift, this.tarpZ ?? null);
   }
 
   loop() {
@@ -362,6 +525,8 @@ export class LoadBuilder {
       .applyQuaternion(this.truckQuatInv);
 
     this.cargoClock = (this.cargoClock || 0) + dt;
+    this.updateTarp(dt);
+
     for (const mesh of this.cargo) {
       const data = mesh.userData;
       if (!mesh.visible) continue;
