@@ -919,3 +919,10 @@ document.addEventListener('click', (e) => {
     io.observe(el);
   });
 })();
+
+// Keep the whole service card in view when tabbing through the mobile row.
+const serviceRow = document.querySelector('.home-page .refresh-grid');
+serviceRow?.addEventListener('focusin', event => {
+  if (serviceRow.scrollWidth <= serviceRow.clientWidth || !event.target.matches(':focus-visible')) return;
+  event.target.closest('.refresh-card')?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+});
