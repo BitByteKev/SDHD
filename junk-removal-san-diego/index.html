@@ -15,7 +15,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Same-day junk removal in San Diego, CA. Furniture, appliances, yard waste &amp; debris hauled across Downtown, North Park &amp; all of San Diego. Free quote!" />
-  <meta name="keywords" content="junk removal San Diego, San Diego junk removal, junk removal San Diego CA, junk hauling San Diego, furniture removal San Diego, appliance removal San Diego, debris removal San Diego, estate cleanout San Diego, yard waste San Diego, demolition San Diego, trash removal San Diego, same day junk removal San Diego, junk removal near me San Diego, San Diego junk removal, SD hauling and demo" />
   <meta name="author" content="San Diego Hauling &amp; Demo" />
   <meta name="geo.region" content="US-CA" />
   <meta name="geo.placename" content="San Diego" />
@@ -65,13 +64,7 @@
         "name": "Junk Removal in San Diego, CA",
         "description": "Professional junk removal services in San Diego, CA. Furniture, appliances, yard waste, construction debris, and estate cleanouts handled fast.",
         "category": "Junk Removal",
-        "provider": {
-            "@type": "LocalBusiness",
-            "@id": "https://sdhaulinganddemo.com/#business",
-            "name": "San Diego Hauling & Demo",
-            "telephone": "+16198414193",
-            "url": "https://sdhaulinganddemo.com"
-        },
+        "provider": {"@id": "https://sdhaulinganddemo.com/#business"},
         "areaServed": {
             "@type": "City",
             "name": "San Diego",
@@ -88,6 +81,101 @@
         "url": "https://sdhaulinganddemo.com/junk-removal-san-diego/"
     }
 ]
+  </script>
+  <script type="application/ld+json" id="business-schema">
+  {
+    "@context": "https://schema.org",
+    "@type": "HomeAndConstructionBusiness",
+    "@id": "https://sdhaulinganddemo.com/#business",
+    "name": "San Diego Hauling & Demo",
+    "telephone": "+16198414193",
+    "url": "https://sdhaulinganddemo.com",
+    "hasMap": "https://maps.google.com/?cid=8597198419449228005",
+    "aggregateRating": {
+      "@type": "AggregateRating",
+      "ratingValue": 4.7,
+      "ratingCount": 27,
+      "bestRating": 5,
+      "worstRating": 1
+    },
+    "review": [
+      {
+        "@type": "Review",
+        "author": {
+          "@type": "Person",
+          "name": "Fred Bates"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Google"
+        },
+        "datePublished": "2026-05-08",
+        "reviewRating": {
+          "@type": "Rating",
+          "ratingValue": 5,
+          "bestRating": 5
+        },
+        "reviewBody": "Their team showed up on time...they were polite and very efficient. The price was very fair. Overall a very good experience. Prompt...quick and efficient and good price."
+      }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "@id": "https://sdhaulinganddemo.com/junk-removal-san-diego/#faq",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How much does junk removal cost in San Diego?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Pickup starts at $99 for a single ordinary item. A half pickup load is about $200 and a full pickup load is about $400. Send photos and tell us about stairs or a long carry so we can confirm the price. We quote heavy debris separately."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I book same-day junk removal in San Diego?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Call or text (619) 841-4193 with your ZIP code, photos, and the earliest time we can get in. We schedule pickups Monday through Saturday, 8 a.m. to 7 p.m. Same-day availability depends on the route and the size of your load."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I arrange a Downtown San Diego condo pickup?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ask the building manager which entrance the truck can use and whether you need to reserve a freight elevator. Send us the floor, loading address, and reservation window when you request your quote."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What should I separate for recycling before pickup?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "List mattresses, appliances, electronics, and scrap metal separately when you send photos. Keep clean yard trimmings apart from trash and treated wood so we can match each material to a facility that accepts it."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Where can San Diego residents take paint, batteries, and motor oil?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Keep these items out of the pickup pile. City of San Diego residents can book a free appointment at the Household Hazardous Waste Transfer Facility and bring proof of city residency. Check accepted items and book with the City."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do I need advance approval to take a load to Miramar Landfill?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "For a household load of ordinary trash, check the vehicle tier and disposal fee before driving. Some materials, including treated wood and contaminated soil, require City preapproval. If your cleanup includes either, check with the City before loading it. Check which materials need City preapproval."
+        }
+      }
+    ]
+  }
   </script>
   <title>Junk Removal in San Diego, CA | San Diego Hauling &amp; Demo</title>
   <link rel="icon" type="image/png" href="../logo.png" />
@@ -140,7 +228,7 @@
         <div class="hero-trust">
           <div class="trust-item"><strong>2,000+</strong><span>Jobs Completed</span></div>
           <div class="trust-divider"></div>
-          <div class="trust-item"><strong>4.7 &#9733;</strong><span>Average Rating</span></div>
+          <div class="trust-item"><strong data-google-average>4.7 &#9733;</strong><span>Average Rating</span></div>
           <div class="trust-divider"></div>
           <div class="trust-item"><strong>Bonded</strong><span>Licensed &amp; Insured</span></div>
         </div>
@@ -161,25 +249,37 @@
         </div>
       </div>
     </section>
-    <section class="section local-why" aria-label="Why Choose Us in San Diego">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-label">Why San Diego Chooses Us</span>
-          <h2>Built for San Diego Junk Removal Jobs</h2>
+    <section class="section section-alt" id="pricing" aria-labelledby="pickup-prices">
+      <div class="container blog-post-container">
+        <div class="section-header"><h2 id="pickup-prices">San Diego junk removal prices by load</h2></div>
+        <div class="blog-price-table">
+          <table aria-label="Estimated prices for ordinary household junk">
+            <thead><tr><th scope="col">Pickup size</th><th scope="col">Example load</th><th scope="col">Typical price</th></tr></thead>
+            <tbody>
+              <tr><td>Single item</td><td>One sofa or mattress</td><td>From $99</td></tr>
+              <tr><td>⅛ to ¼ pickup</td><td>A few boxes and small items</td><td>Photo quote</td></tr>
+              <tr><td>Half pickup</td><td>Boxes and a few small pieces of furniture</td><td>About $200</td></tr>
+              <tr><td>Full pickup</td><td>A mixed load of furniture and bagged household junk</td><td>About $400</td></tr>
+            </tbody>
+          </table>
         </div>
-        <div class="local-why-content" style="max-width:860px;margin:0 auto;text-align:left;font-size:1.05rem;line-height:1.75;">
-          <p>San Diego is our home turf and our largest single source of work. Because we dispatch from inside the city, we're not paying drive-time tax on jobs the way out-of-county haulers do — that's why we can hold flat pricing across all 28+ city zip codes and still hit same-day windows when called by 10am.</p>
-          <p>San Diego job mix is unusually wide because the housing stock is so varied. East Village and downtown towers drive condo move-outs and HOA-coordinated trash-room cleanouts. Craftsman bungalows in North Park, South Park, and Kensington produce furniture / mattress hauls and the occasional whole-house remodel cleanout. The coastal strip — Pacific Beach, Ocean Beach, La Jolla — generates short-term-rental turnover work and hot-tub / outdoor-furniture jobs. And the inland mesas (Mira Mesa, Scripps Ranch, Rancho Peñasquitos) lean toward yard waste, garage cleanouts, and family-home estate work.</p>
-          <p style="margin-top:1rem;"><strong>Common San Diego jobs we handle:</strong></p>
-          <ul style="margin-top:.5rem;padding-left:1.25rem;">
-            <li>Downtown / East Village high-rise condo and apartment turnover cleanouts (we coordinate with building management for elevator and trash-room access)</li>
-            <li>North Park, South Park, Hillcrest, and Mission Hills bungalow furniture and remodel hauls</li>
-            <li>La Jolla, Pacific Beach, and Mission Valley estate cleanouts</li>
-            <li>Scripps Ranch, Mira Mesa, and Rancho Peñasquitos garage and yard waste hauls</li>
-            <li>Carmel Valley and Sorrento Valley office and commercial cleanouts (we coordinate after-hours)</li>
-            <li>Ocean Beach, PB, and Mission Beach short-term-rental turnovers</li>
-            <li>Point Loma and Bay Park hot-tub, shed, and accessory-structure removal</li>
-          </ul>
+        <p>These estimates include lifting, loading, hauling, and disposal. Send a photo of the load and the route to the truck for a firm quote. Concrete, dirt, and demolition have separate pricing. <a href="/blog/how-much-does-junk-removal-cost-san-diego/">See the full pricing guide</a>.</p>
+      </div>
+    </section>
+    <section class="section" aria-labelledby="pickup-access">
+      <div class="container blog-post-container">
+        <div class="section-header"><h2 id="pickup-access">Planning a pickup in your neighborhood</h2></div>
+        <div class="blog-post-body">
+          <h3>Downtown and East Village</h3>
+          <p>For a condo move-out, the lobby address and loading entrance can be on different streets. Send the loading entrance and freight-elevator reservation together so the crew reaches the unit during your window.</p>
+          <h3>North Park</h3>
+          <p>In a Craftsman bungalow, a sofa can clear the front door and still get stuck at the porch turn. A photo of that turn and the side gate helps us choose between the front steps and alley access.</p>
+          <h3>Point Loma</h3>
+          <p>For a backyard spa or shed cleanout on a sloped lot, photograph the path from the yard to the driveway. Count the steps and measure the narrowest gate before asking about removal of a bulky item.</p>
+          <h3>Mission Valley</h3>
+          <p>At a garage-served apartment complex, the clearance bar can keep a pickup from reaching your storage cage. Include the posted clearance and the distance to the nearest surface loading spot with your photos.</p>
+          <h3>La Jolla</h3>
+          <p>For patio furniture at a canyon-side home, show us whether the route follows outdoor stairs or passes through the house. For an estate pickup, mark pieces that should stay before the crew walks the property.</p>
         </div>
       </div>
     </section>
@@ -192,6 +292,20 @@
         <div style="max-width:860px;margin:0 auto;text-align:left;font-size:1.05rem;line-height:1.75;">
           <p>San Diego city loads route to two facilities we use across every job: the <strong>Miramar Landfill</strong> in Kearny Mesa — the city-owned facility that handles the bulk of municipal waste — and the <strong>Sycamore Landfill</strong> in Santee for heavier inert and demolition material (concrete, brick, drywall, dirt). Miramar is inside the city, which is why we can usually round-trip a downtown or Hillcrest job in under two hours; Sycamore is about 20 minutes east and is the right call when a job is heavy on construction-debris material.</p>
           <p>For move-out jobs and estate cleanouts, we route donate-able furniture and working appliances to local San Diego donation partners when you ask at booking. Recyclables (cardboard, scrap metal, e-waste) go through the Miramar Recycling Center adjacent to the landfill.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="haul-options">
+      <div class="container blog-post-container">
+        <div class="section-header"><h2 id="haul-options">Junk removal, a DIY dump run, or a rental truck?</h2></div>
+        <div class="blog-post-body">
+          <h3>Book a crew when you need help lifting</h3>
+          <p>For a sofa upstairs or a move-out with several stops inside a building, our quote covers the carry, loading, hauling, and disposal. Send a photo of the stairwell along with your item list so the estimate accounts for the work inside.</p>
+          <h3>Take your own vehicle for a manageable load</h3>
+          <p>If you can lift, secure, and unload everything yourself, compare fuel and your time with the gate fee. Miramar’s schedule effective July 1, 2026 lists $75 for a qualifying Tier 1 vehicle carrying general refuse generated inside the city. Construction debris and non-city loads have different rates. <a href="https://www.sandiego.gov/environmental-services/miramar/fees">Check vehicle tiers and current Miramar disposal fees</a>.</p>
+          <h3>Rent a truck when the load will take several trips</h3>
+          <p>Add the rental rate, mileage, fuel, and disposal to the estimate. A box truck may fall into a higher fee tier than your own pickup. Check the rental dimensions and landfill tier together before booking.</p>
         </div>
       </div>
     </section>
@@ -302,7 +416,9 @@
             <ul style="list-style:none;padding:0;line-height:2;">
             <li><a href="/furniture-removal/">Furniture & Appliances in San Diego</a></li>
             <li><a href="/demolition-services/">Demolition Services in San Diego</a></li>
-            <li><a href="/estate-cleanout/">Estate & Home Cleanouts in San Diego</a></li>
+            <li><a href="/estate-cleanout/">Estate &amp; Home Cleanouts in San Diego</a></li>
+            <li><a href="/adu-demolition/">ADU site preparation in San Diego</a></li>
+            <li><a href="/drop-off/">Request a scheduled drop-off</a></li>
             <li><a href="/yard-waste-removal/">Yard & Green Waste in San Diego</a></li>
             <li><a href="/commercial-junk-removal/">Commercial Junk Removal in San Diego</a></li>
             <li><a href="/graffiti-removal/">Graffiti Removal in San Diego</a></li>
@@ -334,37 +450,56 @@
         </div>
         <div class="faq-list">
           <details class="faq-item">
-            <summary class="faq-question">Do you offer junk removal in San Diego, CA?</summary>
-            <div class="faq-answer"><p>Yes! San Diego Hauling &amp; Demo proudly serves San Diego, CA and all of San Diego County. Call or text us at <a href="sms:+16198414193?body=Hi!%20I%20need%20a%20junk%20removal%20quote.%20Here%27s%20a%20photo%3A">(619) 841-4193</a> for same-day or scheduled junk removal in San Diego.</p></div>
-          </details>
-          <details class="faq-item">
             <summary class="faq-question">How much does junk removal cost in San Diego?</summary>
-            <div class="faq-answer"><p>Junk removal in San Diego starts around $99 for small loads and ranges up to ~$400 for a full pickup truck, depending on volume and material type. We provide free upfront quotes with no hidden fees — you only pay when the job is done.</p></div>
+            <div class="faq-answer"><p>Pickup starts at $99 for a single ordinary item. A half pickup load is about $200 and a full pickup load is about $400. Send photos and tell us about stairs or a long carry so we can confirm the price. We quote heavy debris separately.</p></div>
           </details>
           <details class="faq-item">
-            <summary class="faq-question">Is same-day junk removal available in San Diego?</summary>
-            <div class="faq-answer"><p>Yes, same-day junk removal is available in San Diego based on schedule availability. Text or call <a href="sms:+16198414193?body=Hi!%20I%20need%20a%20junk%20removal%20quote.%20Here%27s%20a%20photo%3A">(619) 841-4193</a> and we'll dispatch a crew as soon as possible, Monday through Saturday, 8am–7pm.</p></div>
+            <summary class="faq-question">Can I book same-day junk removal in San Diego?</summary>
+            <div class="faq-answer"><p>Call or text <a href="tel:+16198414193">(619) 841-4193</a> with your ZIP code, photos, and the earliest time we can get in. We schedule pickups Monday through Saturday, 8 a.m. to 7 p.m. Same-day availability depends on the route and the size of your load.</p></div>
           </details>
           <details class="faq-item">
-            <summary class="faq-question">What items do you remove in San Diego?</summary>
-            <div class="faq-answer"><p>We remove almost everything: furniture, appliances, mattresses, yard waste, construction debris, concrete, electronics, hot tubs, and more. We cannot remove hazardous materials such as chemicals, liquid paint, or asbestos. Text us a photo if you're unsure.</p></div>
+            <summary class="faq-question">How do I arrange a Downtown San Diego condo pickup?</summary>
+            <div class="faq-answer"><p>Ask the building manager which entrance the truck can use and whether you need to reserve a freight elevator. Send us the floor, loading address, and reservation window when you request your quote.</p></div>
           </details>
           <details class="faq-item">
-            <summary class="faq-question">Are you licensed and insured for junk removal in San Diego?</summary>
-            <div class="faq-answer"><p>Yes. We are fully licensed, bonded, and insured. We hold CA Contractor License #1135398 and a D-63 Post Construction &amp; Demolition Cleanup certification, covering all junk removal services in San Diego and throughout San Diego County.</p></div>
+            <summary class="faq-question">What should I separate for recycling before pickup?</summary>
+            <div class="faq-answer"><p>List mattresses, appliances, electronics, and scrap metal separately when you send photos. Keep clean yard trimmings apart from trash and treated wood so we can match each material to a facility that accepts it.</p></div>
           </details>
           <details class="faq-item">
-            <summary class="faq-question">Can you handle downtown San Diego condo and high-rise pickups?</summary>
-            <div class="faq-answer"><p>Yes. Downtown / East Village condo and apartment turnovers are a regular job type for us. We coordinate with building management on elevator reservations, loading-zone permits, and trash-room access so the pickup doesn't interrupt residents. Send us your building name and floor at booking.</p></div>
+            <summary class="faq-question">Where can San Diego residents take paint, batteries, and motor oil?</summary>
+            <div class="faq-answer"><p>Keep these items out of the pickup pile. City of San Diego residents can book a free appointment at the Household Hazardous Waste Transfer Facility and bring proof of city residency. <a href="https://www.sandiego.gov/environmental-services/ep/hazardous">Check accepted items and book with the City</a>.</p></div>
           </details>
           <details class="faq-item">
-            <summary class="faq-question">Do you serve all San Diego city neighborhoods at flat pricing?</summary>
-            <div class="faq-answer"><p>Yes. We hold flat pricing across every San Diego city zip code from 92101 (Downtown) through 92131 (Scripps Ranch / Sabre Springs) — coastal neighborhoods (PB, OB, La Jolla), the mid-city corridor (North Park, Hillcrest, Kensington), and the inland mesas (Mira Mesa, Carmel Valley, Rancho Bernardo) are all the same rate.</p></div>
+            <summary class="faq-question">Do I need advance approval to take a load to Miramar Landfill?</summary>
+            <div class="faq-answer"><p>For a household load of ordinary trash, check the vehicle tier and disposal fee before driving. Some materials, including treated wood and contaminated soil, require City preapproval. If your cleanup includes either, check with the City before loading it. <a href="https://www.sandiego.gov/environmental-services/ep/hazteam">Check which materials need City preapproval</a>.</p></div>
           </details>
-          <details class="faq-item">
-            <summary class="faq-question">Which San Diego neighborhoods do you serve?</summary>
-            <div class="faq-answer"><p>All of them. Downtown, Hillcrest, North Park, South Park, Mission Hills, Pacific Beach, Ocean Beach, Point Loma, La Jolla, University City, Mira Mesa, Scripps Ranch, Rancho Peñasquitos, Carmel Valley, Del Mar Heights, Mission Valley, Kearny Mesa, Clairemont, Linda Vista, Allied Gardens, Del Cerro, College Area, Normal Heights, City Heights, Logan Heights, Barrio Logan, and more.</p></div>
-          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" aria-labelledby="city-reviews">
+      <div class="container">
+        <div class="section-header"><h2 id="city-reviews">Google reviews of San Diego Hauling &amp; Demo</h2></div>
+        <div id="google-reviews" data-worker="https://reviews-proxy.kevincromley2020.workers.dev" aria-live="polite">
+          <div class="gr-header">
+            <span class="gr-avg">4.7</span>
+            <span class="gr-stars"><span class="gr-star gr-star-on">★</span><span class="gr-star gr-star-on">★</span><span class="gr-star gr-star-on">★</span><span class="gr-star gr-star-on">★</span><span class="gr-star gr-star-on">★</span></span>
+            <a class="gr-count" href="https://maps.google.com/?cid=8597198419449228005" target="_blank" rel="noopener">27 Google reviews →</a>
+          </div>
+          <div class="gr-grid">
+            <article class="review-card gr-card" style="animation-delay:0.08s">
+              <div class="gr-card-top">
+                <span class="gr-avatar">FB</span>
+                <div class="gr-meta">
+                  <span class="gr-name">Fred Bates</span>
+                  <span class="gr-stars gr-stars-sm"><span class="gr-star gr-star-on">★</span><span class="gr-star gr-star-on">★</span><span class="gr-star gr-star-on">★</span><span class="gr-star gr-star-on">★</span><span class="gr-star gr-star-on">★</span></span>
+                </div>
+                <span class="gr-g" title="Google review">G</span>
+              </div>
+              <p class="gr-text">Their team showed up on time...they were polite and very efficient. The price was very fair. Overall a very good experience. Prompt...quick and efficient and good price.</p>
+              <span class="gr-date">May 2026</span>
+            </article>
+          </div>
         </div>
       </div>
     </section>
@@ -377,10 +512,6 @@
             <span class="section-label">Get Started</span>
             <h2>Get a Free Junk Removal Quote in San Diego</h2>
             <p>Tell us what you need removed and we'll provide a fast, competitive quote for your San Diego location.</p>
-            <div class="review-strip">
-              <div class="review-strip-stars"><span class="gr-stars"><span class="gr-star gr-star-on">★</span><span class="gr-star gr-star-on">★</span><span class="gr-star gr-star-on">★</span><span class="gr-star gr-star-on">★</span><span class="gr-star gr-star-on">★</span></span><strong>4.7</strong> · <a href="/reviews/">26 Google reviews</a></div>
-              <p class="review-strip-quote">“Their team showed up on time...they were polite and very efficient. The price was very fair.” <span class="review-strip-name">— Fred Bates</span></p>
-            </div>
             <div class="contact-details">
               <div class="contact-item">
                 <div class="contact-icon">&#128172;</div>
@@ -528,5 +659,6 @@
   <button class="back-to-top" id="backToTop" aria-label="Back to top">&#8679;</button>
 
   <script src="../script.min.js" defer></script>
+  <script src="../reviews.min.js" defer></script>
 </body>
 </html>
