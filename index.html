@@ -62,7 +62,7 @@
     "legalName": "San Diego Hauling & Demo",
     "foundingDate": "1999",
     "description": "Fast, affordable junk removal and demolition services in San Diego County. Furniture, appliances, yard waste, construction debris, estate cleanouts and more.",
-    "slogan": "Fast, Affordable, Done Right",
+    "slogan": "You point. We haul. It’s gone.",
     "telephone": "+16198414193",
     "email": "contact@sdhaulinganddemo.com",
     "url": "https://sdhaulinganddemo.com",
@@ -499,6 +499,14 @@
   <title>San Diego Junk Removal &amp; Demolition | Same-Day | SDHD</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="apple-touch-icon" href="logo.png" />
+  <noscript><style>
+    .job-preview .compare-frame { display: flex; height: auto; aspect-ratio: auto; }
+    .job-preview .compare-img, .job-preview .compare-clip { position: static; width: 50%; height: auto; clip-path: none; }
+    .job-preview .compare-clip { order: -1; }
+    .job-preview .compare-clip img { width: 100%; }
+    .job-preview :is(.compare-input,.compare-handle), .job-preview .compare-caption span { display: none; }
+  </style></noscript>
+  <link rel="preload" as="image" href="assets/san-diego-bay.webp" />
   <link rel="stylesheet" href="styles.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -512,7 +520,7 @@
   <header class="navbar" id="navbar">
     <div class="container nav-inner">
       <a href="#home" class="logo">
-        <img src="logo.webp" alt="San Diego Hauling &amp; Demo" class="logo-img" width="240" height="160" loading="eager" fetchpriority="high" decoding="async" />
+        <img src="logo.png" alt="San Diego Hauling &amp; Demo" class="logo-img" width="240" height="160" loading="eager" fetchpriority="high" decoding="async" />
       </a>
       <nav class="nav-links" id="navLinks">
         <a href="#services">Services</a>
@@ -525,6 +533,7 @@
         <a href="#contact" class="nav-cta">Get Free Quote</a>
         <a href="/es/" class="nav-lang" hreflang="es" lang="es" aria-label="Cambiar a Español">Español</a>
       </nav>
+      <a class="mobile-estimate" href="#contact">Free quote ↗</a>
       <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
         <span></span><span></span><span></span>
       </button>
@@ -533,48 +542,64 @@
 
   <main id="main-content">
 
-  <!-- ===== HERO ===== -->
-  <section class="hero pickup-hero" id="home" aria-label="Home">
-    <div class="container hero-content hero-content--split">
-      <div class="hero-layout">
-        <div class="hero-copy">
-          <div class="hero-badge">Same-Day Service Available</div>
-          <h1>San Diego Junk Removal <span class="hero-highlight">&amp; Demolition</span></h1>
-          <p class="hero-sub">Licensed junk removal and demolition across San Diego County. Text us a photo for the fastest estimate — then our crew handles every lift, load, and cleanup.</p>
-          <div class="hero-actions">
-            <a href="sms:+16198414193?body=Hi!%20I%20need%20a%20junk%20removal%20quote.%20Here%27s%20a%20photo%3A" class="btn btn-primary btn-lg"><span aria-hidden="true">📷</span> Text Photos for a Quote</a>
-            <a href="tel:+16198414193" class="btn btn-outline btn-lg"><span aria-hidden="true">☎</span> <span>Call <span class="phone-number">(619) 841-4193</span></span></a>
+  <section class="haul-story" id="home" aria-label="San Diego Hauling and Demo">
+    <div class="haul-stage">
+      <div class="bay" aria-hidden="true"><div class="skyline"></div><div class="pavement"></div></div>
+      <div class="haul-grid">
+        <div class="haul-heading">
+          <p class="company-name">San Diego Hauling &amp; Demo</p>
+          <p class="haul-line"><span>You point.</span> <span>We haul.</span> <span>It’s gone.</span></p>
+          <h1>San Diego Junk Removal &amp; Demolition</h1>
+        </div>
+        <div class="haul-book">
+          <p>Text us a photo for a free estimate. You approve the price before our crew lifts a thing.</p>
+          <div class="haul-actions">
+            <a href="sms:+16198414193?body=Hi!%20I%20need%20a%20junk%20removal%20quote.%20Here%27s%20a%20photo%3A" class="btn btn-primary btn-lg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg>Text a photo<span> for a quote</span></a>
+            <a href="tel:+16198414193" class="btn btn-outline btn-lg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h4l2 5-3 2a16 16 0 0 0 7 7l2-3 5 2v4q0 2-3 2A19 19 0 0 1 2 6q0-3 2-3Z"/></svg>(619) 841-4193</a>
           </div>
-          <p class="hero-response-note">Free estimates. We usually reply within the hour during business hours.</p>
-          <div class="hero-trust">
-            <div class="trust-item">
-              <strong>2,000+</strong>
-              <span>Jobs Completed</span>
+        </div>
+        <div class="pickup-scene">
+          <div class="pickup-landscape" aria-hidden="true">
+            <div class="haul-mark">SDHD</div>
+            <div class="treads"></div>
+            <div class="pickup-art" aria-hidden="true">
+              <div class="pickup-rig">
+                <div class="pickup-item pickup-item--sofa"><img src="assets/junk/sofa.webp" alt="" width="384" height="235"></div>
+                <div class="pickup-item pickup-item--tire"><img src="assets/junk/tire.webp" alt="" width="283" height="384"></div>
+                <div class="pickup-item pickup-item--box"><img src="assets/junk/box.webp" alt="" width="384" height="344"></div>
+                <div class="pickup-item pickup-item--bag"><img src="assets/junk/bag.webp" alt="" width="284" height="384"></div>
+                <img class="pickup-truck" src="assets/work-truck.webp" alt="" width="1500" height="471" fetchpriority="high">
+              </div>
             </div>
-            <div class="trust-divider"></div>
-            <div class="trust-item">
-              <strong data-google-average>4.7 &#9733;</strong>
-              <span>Average Rating</span>
-            </div>
-            <div class="trust-divider"></div>
-            <div class="trust-item">
-              <strong>Bonded</strong>
-              <span>Licensed &amp; Insured</span>
+          </div>
+          <div class="cleanup" id="recent-work">
+            <h2>From piled up to cleared out.</h2>
+            <div class="job-preview" data-compare>
+              <div class="compare-frame" data-compare-frame>
+                <img class="compare-img" src="after.webp" alt="The same property after junk and debris removal" width="1200" height="1600" loading="lazy" />
+                <div class="compare-clip" data-compare-clip>
+                  <img class="compare-img" src="before.webp" alt="Property before cleanup, with piled junk and debris" width="1200" height="1600" loading="lazy" />
+                </div>
+                <span class="compare-tag compare-tag--before">Before</span>
+                <span class="compare-tag compare-tag--after">After</span>
+                <div class="compare-handle" data-compare-handle aria-hidden="true"><span></span></div>
+                <input class="compare-input" type="range" min="0" max="100" value="52" step="1" aria-label="Drag to compare the before and after photos" data-compare-range />
+              </div>
+              <p class="compare-caption"><span class="drag-label">Drag to compare</span> <span aria-hidden="true">·</span> <a href="/gallery/">See more jobs →</a></p>
             </div>
           </div>
         </div>
-        <figure class="pickup-scene" aria-label="Junk loading into the San Diego Hauling &amp; Demo pickup">
-          <div class="pickup-art" aria-hidden="true">
-            <div class="pickup-rig">
-              <div class="pickup-item pickup-item--sofa"><img src="assets/junk/sofa.webp" alt="" width="384" height="235"></div>
-              <div class="pickup-item pickup-item--tire"><img src="assets/junk/tire.webp" alt="" width="283" height="384"></div>
-              <div class="pickup-item pickup-item--box"><img src="assets/junk/box.webp" alt="" width="384" height="344"></div>
-              <div class="pickup-item pickup-item--bag"><img src="assets/junk/bag.webp" alt="" width="284" height="384"></div>
-              <img class="pickup-truck" src="assets/work-truck.webp" alt="" width="1500" height="471" fetchpriority="high">
-            </div>
-          </div>
-          <figcaption class="pickup-cue"><span aria-hidden="true">↓</span> Scroll to load the pickup</figcaption>
-        </figure>
+        <div class="haul-bottom">
+          <ul class="haul-stats">
+            <li><strong>2,000+</strong> Jobs completed</li>
+            <li><strong data-google-average>4.7 <span>★</span></strong> Google rating</li>
+            <li><strong>Licensed</strong> Bonded &amp; insured</li>
+          </ul>
+          <button type="button" class="pickup-cue" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg>
+            <span>Scroll to load the truck</span>
+          </button>
+        </div>
       </div>
     </div>
   </section>
@@ -602,31 +627,12 @@
     </div>
   </section>
 
-  <section class="section section-alt" id="recent-work" aria-label="Real job results">
-    <div class="container">
-      <div class="section-header"><span class="section-label">See the difference</span><h2>From piled up to cleared out.</h2><p>A real cleanup from our gallery. The same space, before and after our crew’s work.</p></div>
-      <div class="compare" data-compare>
-        <div class="compare-frame" data-compare-frame>
-          <img class="compare-img" src="after.webp" alt="The same property after junk and debris removal" width="1200" height="1600" loading="lazy" />
-          <div class="compare-clip" data-compare-clip>
-            <img class="compare-img" src="before.webp" alt="Property before cleanup, with piled junk and debris" width="1200" height="1600" loading="lazy" />
-          </div>
-          <span class="compare-tag compare-tag--before">Before</span>
-          <span class="compare-tag compare-tag--after">After</span>
-          <div class="compare-handle" data-compare-handle aria-hidden="true"><span></span></div>
-          <input class="compare-input" type="range" min="0" max="100" value="52" step="1" aria-label="Drag to compare the before and after photos" data-compare-range />
-        </div>
-        <p class="compare-caption">Drag the handle — the same driveway, before and after our crew.</p>
-      </div>
-      <p class="refresh-link"><a href="/gallery/">Explore our job photos and fleet →</a></p>
-    </div>
-  </section>
   <section class="section pickup-pricing" id="pricing" aria-label="Junk removal pricing">
     <div class="container">
       <div class="section-header pricing-head">
         <span class="section-label">Know what to expect</span>
-        <h2>Pick a load. Watch the truck fill.</h2>
-        <p>These are pickup-truck load examples for ordinary junk. Text photos for an estimate; approve the final price before work starts.</p>
+        <h2>How much fits in the truck?</h2>
+        <p>Choose a load size to see how ordinary junk fits in our pickup and what it might cost.</p>
       </div>
 
       <div class="load-builder" id="loadBuilder">
@@ -656,20 +662,20 @@
             </button>
             <button type="button" class="load-tab" aria-pressed="false"
               data-load="full" data-price="About $400"
-              data-note="A full pickup-bed load — items stacked up and tarped down. Not a commercial hauling truck; final pricing depends on the job.">
+              data-note="A full pickup bed with the load secured under a tarp. Final pricing depends on the job.">
               <span class="load-tab-name">Full load</span>
               <span class="load-tab-price">About $400</span>
             </button>
           </div>
 
-          <div class="load-readout">
+          <div class="load-readout" aria-live="polite" aria-atomic="true">
             <span class="load-readout-label">Your estimate</span>
             <strong data-load-price>About $200</strong>
           </div>
           <p class="load-note" data-load-note>About half of a pickup bed by volume. Photos help us estimate your load.</p>
 
           <a class="btn btn-primary load-cta" href="#contact">Get My Free Quote</a>
-          <p class="load-fine">Your upfront quote includes lifting, loading, hauling, and disposal for the agreed work. Stairs or difficult access? Tell us — we plan for it.</p>
+          <p class="load-fine">Your upfront quote includes lifting, loading, hauling, and disposal for the agreed work. Tell us about stairs or tight access when you request a quote.</p>
         </div>
       </div>
 
@@ -679,7 +685,7 @@
 
   <section class="section section-alt" id="services" aria-label="Services">
     <div class="container">
-      <div class="section-header"><span class="section-label">How we can help</span><h2>Choose the help your property needs.</h2></div>
+      <div class="section-header"><span class="section-label">How we can help</span><h2>What do you need gone?</h2></div>
       <div class="refresh-grid">
         <article class="refresh-card"><h3>Junk Removal</h3><p>See <a href="/junk-removal-san-diego/">San Diego junk removal prices and pickup options</a> for a single item, a room, or a whole property.</p><ul><li><a href="/furniture-removal/">Furniture &amp; appliances</a></li><li><a href="/estate-cleanout/">Estate &amp; home cleanouts</a></li><li><a href="/yard-waste-removal/">Yard waste</a></li></ul></article>
         <article class="refresh-card"><h3>Demolition</h3><p>Tell us about your project so we can assess the scope and hauling needs.</p><ul><li><a href="/demolition-services/">Demolition &amp; construction debris</a></li><li><a href="/adu-demolition/">ADU site preparation</a></li></ul></article>
@@ -696,6 +702,11 @@
         <h2>What San Diego Says About Us</h2>
         <p id="reviewsSummary">Real reviews from real customers across the county.</p>
       </div>
+      <a class="jobs-ribbon" href="/gallery/#projects" aria-label="Explore our cleanup projects in the gallery">
+        <img src="assets/jobs/furniture.webp" alt="Sectional sofa awaiting removal" width="1000" height="1333" loading="lazy">
+        <img src="assets/jobs/cleared.webp" alt="Cleared space along the fence after furniture pickup" width="1000" height="1333" loading="lazy">
+        <span>See our work ↗</span>
+      </a>
       <div id="google-reviews" role="region" aria-label="Google customer reviews" tabindex="0" data-worker="https://reviews-proxy.kevincromley2020.workers.dev" aria-live="polite">
         <div class="gr-header">
           <span class="gr-avg">4.7</span>
@@ -776,7 +787,7 @@
         <div class="service-area-text">
           <span class="section-label">Service Area</span>
           <h2>Serving All of San Diego County</h2>
-          <p>From downtown San Diego to the furthest corners of the county, our trucks are ready to roll. No area too remote — we come to you.</p>
+          <p>Choose your community for local services and pickup information.</p>
           <div class="area-tags">
             <a href="/junk-removal-san-diego/">San Diego</a>
             <a href="/junk-removal-chula-vista/">Chula Vista</a>
@@ -807,10 +818,21 @@
           </div>
         </div>
         <div class="service-area-map">
-          <div class="map-placeholder">
-            <img src="logo.webp" alt="San Diego Hauling &amp; Demo" class="map-logo" width="240" height="160" loading="lazy" decoding="async" />
-            <p>San Diego County</p>
-            <span>We service all zip codes</span>
+          <div class="county-map" hidden>
+            <div class="routes" role="group" aria-label="Explore service areas">
+              <button type="button" aria-pressed="true">Coast</button>
+              <button type="button" aria-pressed="false">Inland</button>
+              <button type="button" aria-pressed="false">East County</button>
+              <button type="button" aria-pressed="false">South Bay</button>
+            </div>
+            <svg viewBox="0 0 400 350" aria-hidden="true">
+              <path class="county" d="M45 0L400 0V350H200L195 320L188 309L185 294L177 285L179 275L170 266L167 272L174 287L159 293L165 281L162 267L168 257L155 245L146 244L147 235L156 232L149 213L141 201L126 156L107 123L96 88L77 50Z"/>
+              <text x="33" y="204" class="ocean">Pacific</text><text x="43" y="221" class="ocean">Ocean</text>
+              <g class="route-lines"></g>
+              <g class="route-labels"></g>
+              <image class="route-truck" href="assets/work-truck.webp" x="-23" y="-18" width="46" height="15"/>
+            </svg>
+            <p>Service areas illustrated <span>·</span> <a class="route-link"></a></p>
           </div>
         </div>
       </div>
@@ -858,10 +880,10 @@
   <section class="section section-alt" id="contact" aria-label="Contact">
     <div class="container">
       <div class="contact-heading">
-          <span class="section-label">Get Started</span>
+          <span class="section-label">You point. We haul. It’s gone.</span>
           <h2>Request Your Free Quote</h2>
-          <p>Fill out the form and we typically reply within the hour during business hours. Or call us now for immediate assistance.</p>
-          <p class="form-photo-cue"><span aria-hidden="true">📷</span> Have photos? Add them below for a faster, more accurate estimate.</p>
+          <p>Send your details and we’ll usually reply within the hour during business hours.</p>
+          <p class="form-photo-cue">For a faster estimate, add photos below or <a href="sms:+16198414193">text our crew</a>.</p>
       </div>
       <div class="contact-inner">
         <form class="quote-form" id="quoteForm" novalidate>
@@ -930,6 +952,9 @@
           </div>
         </form>
         <div class="contact-info">
+          <div class="arrival">
+            <img src="assets/work-truck.webp" alt="San Diego Hauling &amp; Demo pickup" width="1500" height="471" loading="lazy">
+          </div>
           <div class="price-callout" aria-label="Typical pricing">
             <div class="price-callout-header">
               <span class="price-callout-eyebrow">Typical Pricing</span>
@@ -1077,6 +1102,7 @@
   <button class="back-to-top" id="backToTop" aria-label="Back to top">&#8679;</button>
 
   <script defer src="js/pickup-parallax.js"></script>
+  <script defer src="js/service-routes.js"></script>
   <script src="script.min.js" defer></script>
   <script src="reviews.min.js" defer></script>
 </body>

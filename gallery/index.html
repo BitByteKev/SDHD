@@ -176,6 +176,20 @@
     </section>
 
     <!-- Fleet Slideshow -->
+    <section class="projects" id="projects" aria-label="San Diego cleanup projects">
+      <div class="container">
+        <span class="section-label">San Diego Hauling &amp; Demo</span>
+        <h2>You point. We haul. It’s gone.</h2>
+      </div>
+      <div class="project-pair">
+        <figure><img src="../assets/jobs/walkway-before.webp" alt="Discarded wood panels and furniture parts along the side yard" width="622" height="1450" loading="lazy"><figcaption>Side yard <b>Before</b></figcaption></figure>
+        <figure><img src="../assets/jobs/walkway-after.webp" alt="Cleared path next to the wooden fence" width="622" height="1450" loading="lazy"><figcaption>Side yard <b>After</b></figcaption></figure>
+      </div>
+      <div class="project-pair">
+        <figure><img src="../assets/jobs/furniture.webp" alt="Sectional sofa pieces lined up against the fence" width="1000" height="1333" loading="lazy"><figcaption>Furniture pickup <b>Before</b></figcaption></figure>
+        <figure><img src="../assets/jobs/cleared.webp" alt="Pavement by the fence after pickup" width="1000" height="1333" loading="lazy"><figcaption>Furniture pickup <b>After</b></figcaption></figure>
+      </div>
+    </section>
     <section class="section" id="fleet" aria-label="Our Fleet">
       <div class="container">
         <div class="section-header">
@@ -304,7 +318,7 @@
         slides.forEach(function(s,k){s.classList.toggle('is-active',k===i);});
         dots.forEach(function(d,k){d.classList.toggle('is-active',k===i);d.setAttribute('aria-selected',k===i?'true':'false');});
       }
-      function start(){stop();timer=setInterval(function(){show(i+1);},delay);}
+      function start(){stop();if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;timer=setInterval(function(){show(i+1);},delay);}
       function stop(){if(timer){clearInterval(timer);timer=null;}}
       prev.addEventListener('click',function(){show(i-1);start();});
       next.addEventListener('click',function(){show(i+1);start();});

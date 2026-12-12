@@ -172,6 +172,7 @@ try { ctaDismissed = sessionStorage.getItem(FLOATING_CTA_DISMISS_KEY) === '1'; }
 
 function updateFloatingCta() {
   if (!floatingCta) return;
+  document.body.classList.toggle('showing-hero', heroVisible);
   const shouldHide = ctaDismissed || heroVisible || contactVisible;
   floatingCta.classList.toggle('floating-cta--hidden', shouldHide);
 }
@@ -180,7 +181,7 @@ if (floatingCta && hero) {
   const heroObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => { heroVisible = entry.isIntersecting; });
     updateFloatingCta();
-  }, { threshold: 0.3 });
+  }, { threshold: 0 });
   heroObserver.observe(hero);
 }
 
@@ -411,7 +412,7 @@ if (quoteForm) quoteForm.addEventListener('submit', async (e) => {
     // Scroll to first error
     const firstError = quoteForm.querySelector('.error');
     if (firstError) {
-      firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      firstError.scrollIntoView({ behavior: 'auto', block: 'center' });
       firstError.focus();
     }
     return;
@@ -462,7 +463,7 @@ if (quoteForm) quoteForm.addEventListener('submit', async (e) => {
     formSuccess.classList.remove('hidden');
     // Scroll the success message into view and move focus for screen readers
     requestAnimationFrame(() => {
-      formSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      formSuccess.scrollIntoView({ behavior: 'auto', block: 'center' });
       try { formSuccess.focus({ preventScroll: true }); } catch (_) {}
     });
     trackEvent('quote_form_submit', {
@@ -518,7 +519,7 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 
 backToTop.addEventListener('click', () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: 'auto' });
 });
 
 
@@ -836,45 +837,6 @@ document.addEventListener('click', (e) => {
 })();
 
 
-// ---- Before / after comparison ----
-(function () {
-  const compare = document.querySelector('[data-compare]');
-  if (!compare) return;
-  const frame = compare.querySelector('[data-compare-frame]');
-  const range = compare.querySelector('[data-compare-range]');
-  if (!frame || !range) return;
-
-  function setValue(value) {
-    const p = Math.max(0, Math.min(100, value));
-    frame.style.setProperty('--pos', p + '%');
-    range.value = String(Math.round(p));
-  }
-
-  range.addEventListener('input', () => setValue(Number(range.value)));
-
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    setValue(Number(range.value));
-    return;
-  }
-
-  let animated = false;
-  const io = new IntersectionObserver((entries) => {
-    if (!entries[0].isIntersecting || animated) return;
-    animated = true;
-    const start = performance.now();
-    const step = (now) => {
-      const t = Math.min(1, (now - start) / 1100);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setValue(30 + eased * 24);
-      if (t < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-    io.disconnect();
-  }, { threshold: 0.45 });
-  io.observe(frame);
-})();
-
-
 // ---- Scroll progress + section reveals ----
 (function () {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -882,13 +844,17 @@ document.addEventListener('click', (e) => {
   const bar = document.createElement('div');
   bar.className = 'scroll-progress';
   bar.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(bar);
+  const pickup = document.createElement('div');
+  pickup.className = 'progress-pickup';
+  pickup.setAttribute('aria-hidden', 'true');
+  document.body.append(bar, pickup);
 
   let ticking = false;
   function updateBar() {
     ticking = false;
     const max = document.documentElement.scrollHeight - window.innerHeight;
     const progress = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+    pickup.style.transform = 'translateX(' + (progress * (document.documentElement.clientWidth - 38)) + 'px)';
     bar.style.transform = 'scaleX(' + progress + ')';
     bar.classList.toggle('is-on', window.scrollY > 60);
   }
@@ -897,6 +863,7 @@ document.addEventListener('click', (e) => {
     ticking = true;
     requestAnimationFrame(updateBar);
   }, { passive: true });
+  window.addEventListener('resize', updateBar);
   updateBar();
 
   const targets = Array.from(document.querySelectorAll(
