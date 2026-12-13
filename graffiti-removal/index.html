@@ -375,6 +375,11 @@
               <label for="message">Describe the Graffiti (Optional)</label>
               <textarea id="message" name="message" rows="3" placeholder="e.g. spray paint on block wall, approx 20ft wide, commercial storefront..."></textarea>
             </div>
+            <div class="quote-sms">
+              <input type="checkbox" id="quoteSms" name="sms_consent" value="quote_v1" aria-describedby="smsDetails" />
+              <label for="quoteSms">San Diego Hauling &amp; Demo may also text me about this quote.</label>
+              <small id="smsDetails">One automated text per request. Consent is optional. Message and data rates may apply. Reply STOP to opt out or HELP for help. <a href="/privacy-policy/" target="_blank" rel="noopener">Privacy policy</a> · <a href="/privacy-policy/#quote-texts" target="_blank" rel="noopener">SMS terms</a></small>
+            </div>
             <button type="submit" class="btn btn-primary btn-full" id="submitBtn">
               <span id="btnText">Get My Free Quote</span>
               <span id="btnLoading" class="hidden">Sending...</span>
@@ -383,7 +388,7 @@
             <div class="form-success hidden" id="formSuccess">
               <div class="success-icon">&#10003;</div>
               <h3>Quote Request Sent!</h3>
-              <p>We typically text or call back within the hour during business hours (Mon–Sat 8am–7pm). Check your email for confirmation.</p>
+              <p>Check your email for our reply. We typically respond within the hour during business hours (Mon–Sat 8am–7pm).</p>
             </div>
           </form>
         </div>

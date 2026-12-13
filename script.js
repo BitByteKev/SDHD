@@ -210,6 +210,8 @@ const formSuccess = document.getElementById('formSuccess');
 const submitBtn = document.getElementById('submitBtn');
 const btnText = document.getElementById('btnText');
 const btnLoading = document.getElementById('btnLoading');
+const smsConsent = document.getElementById('quoteSms');
+const spanishQuote = document.documentElement.lang.startsWith('es');
 
 const validators = {
   name: (val) => {
@@ -218,14 +220,19 @@ const validators = {
     return '';
   },
   phone: (val) => {
-    const digits = val.replace(/\D/g, '');
+    const digits = val.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
     if (!val.trim()) return 'Please enter your phone number.';
-    if (digits.length < 10) return 'Please enter a valid 10-digit phone number.';
+    if (digits.length !== 10) return spanishQuote ? 'Ingrese un número de 10 dígitos.' : 'Please enter a valid 10-digit phone number.';
+    if (smsConsent?.checked && !/^[2-9]\d{2}[2-9]\d{6}$/.test(digits)) {
+      return spanishQuote ? 'Ingrese un número móvil de EE. UU. para recibir mensajes.' : 'Enter a US mobile number to receive a text.';
+    }
     return '';
   },
   email: (val) => {
-    if (!val.trim()) return document.getElementById('email')?.required ? 'Please enter your email address.' : '';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) return 'Please enter a valid email address.';
+    if (!val.trim()) return spanishQuote ? 'Ingrese su correo electrónico.' : 'Please enter your email address.';
+    if (document.getElementById('email').validity.typeMismatch || !/^[^\s@,;]+@[^\s@]+\.[^\s@]+$/.test(val.trim())) {
+      return spanishQuote ? 'Ingrese un correo electrónico válido.' : 'Please enter a valid email address.';
+    }
     return '';
   },
   zip: (val) => {
@@ -279,9 +286,15 @@ function clearError(fieldId) {
 
 // Phone auto-format
 const phoneInput = document.getElementById('phone');
+smsConsent?.addEventListener('change', () => {
+  if (phoneInput?.value) showError('phone', validators.phone(phoneInput.value));
+});
 if (phoneInput) {
   phoneInput.addEventListener('input', (e) => {
     let val = e.target.value.replace(/\D/g, '');
+    if (val.length === 11 && val.startsWith('1')) val = val.slice(1);
+    // Never silently truncate a pasted number or extension into a different SMS recipient.
+    if (val.length > 10) return;
     if (val.length >= 7) {
       val = `(${val.slice(0,3)}) ${val.slice(3,6)}-${val.slice(6,10)}`;
     } else if (val.length >= 4) {
@@ -434,6 +447,11 @@ if (quoteForm) quoteForm.addEventListener('submit', async (e) => {
   formData.append('name',    document.getElementById('name').value.trim());
   formData.append('phone',   document.getElementById('phone').value.trim());
   formData.append('email',   document.getElementById('email').value.trim());
+  formData.append('sms_consent', smsConsent?.checked ? 'quote_v1' : 'no');
+  if (smsConsent?.checked) {
+    formData.append('sms_consent_at', new Date().toISOString());
+    formData.append('sms_language', spanishQuote ? 'es' : 'en');
+  }
   formData.append('zip',     document.getElementById('zip').value.trim());
   formData.append('service', document.getElementById('service').value);
   formData.append('size',    sizeEl ? sizeEl.value : 'not specified');

@@ -615,6 +615,11 @@
             <label for="date">Fecha Preferida</label>
             <input type="date" id="date" name="date" />
           </div>
+          <div class="quote-sms">
+            <input type="checkbox" id="quoteSms" name="sms_consent" value="quote_v1" aria-describedby="smsDetails" />
+            <label for="quoteSms">También quiero recibir un mensaje de texto de San Diego Hauling &amp; Demo sobre esta cotización.</label>
+            <small id="smsDetails">Un mensaje automático por solicitud. Es opcional. Pueden aplicarse cargos por mensajes y datos. Responda STOP para cancelar o HELP para obtener ayuda. <a href="/privacy-policy/" target="_blank" rel="noopener">Privacidad</a> · <a href="/privacy-policy/#quote-texts" target="_blank" rel="noopener">Condiciones de SMS</a></small>
+          </div>
           <button type="submit" class="btn btn-primary btn-full" id="submitBtn">
             <span id="btnText">Obtener Mi Cotización Gratis</span>
             <span id="btnLoading" class="hidden">Enviando...</span>
@@ -623,7 +628,7 @@
           <div class="form-success hidden" id="formSuccess">
             <div class="success-icon">&#10003;</div>
             <h3>¡Solicitud de Cotización Enviada!</h3>
-            <p>Normalmente le enviamos un mensaje de texto o llamamos dentro de una hora en horario laboral. Revise su correo electrónico para confirmación.</p>
+            <p>Revise su correo electrónico, incluida la carpeta de correo no deseado. Normalmente respondemos dentro de una hora en horario laboral.</p>
           </div>
         </form>
       </div>

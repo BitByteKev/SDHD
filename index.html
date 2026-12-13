@@ -891,12 +891,18 @@
             <div class="form-group"><label for="name">Name *</label><input type="text" id="name" name="name" autocomplete="name" required aria-required="true" /><span class="form-error" id="nameError"></span></div>
             <div class="form-group"><label for="phone">Phone Number *</label><input type="tel" id="phone" name="phone" autocomplete="tel" required aria-required="true" /><span class="form-error" id="phoneError"></span></div>
           </div>
-          <div class="form-group"><label for="zip">ZIP Code *</label><input type="text" id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" required aria-required="true" /><span class="form-error" id="zipError"></span></div>
+          <div class="form-row">
+            <div class="form-group"><label for="email">Email Address *</label><input type="email" id="email" name="email" autocomplete="email" required aria-required="true" /><span class="form-error" id="emailError"></span></div>
+            <div class="form-group"><label for="zip">ZIP Code *</label><input type="text" id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" required aria-required="true" /><span class="form-error" id="zipError"></span></div>
+          </div>
           <div class="form-group"><label for="service">What do you need help with? *</label><select id="service" name="service" required aria-required="true">
             <option value="" disabled selected>Select a service...</option><option value="furniture">Furniture &amp; Appliances</option><option value="construction">Construction Debris</option><option value="cleanout">Home / Estate Cleanout</option><option value="yard">Yard Waste</option><option value="office">Commercial Cleanout</option><option value="demolition">Demolition</option><option value="adu">ADU Site Preparation</option><option value="maintenance">Property Maintenance</option><option value="graffiti">Graffiti Removal</option><option value="other">Other / Not Sure</option>
           </select><span class="form-error" id="serviceError"></span></div>
-          <details class="quote-extras"><summary>Add photos or more details (optional)</summary>
-          <div class="form-group"><label for="email">Email (Optional)</label><input type="email" id="email" name="email" autocomplete="email" /><span class="form-error" id="emailError"></span></div>
+          <div class="form-group">
+            <label for="message">Describe Your Project (Optional)</label>
+            <textarea id="message" name="message" rows="3" placeholder="What needs to go? Include quantities and any stairs or access details."></textarea>
+          </div>
+          <details class="quote-extras"><summary>Add photos, load size or a preferred date (optional)</summary>
           <div class="form-group">
             <label for="size">Estimated Load Size</label>
             <div class="size-options">
@@ -919,10 +925,6 @@
             </div>
           </div>
           <div class="form-group">
-            <label for="message">Describe Your Project (Optional)</label>
-            <textarea id="message" name="message" rows="3" placeholder="Give us a quick description of what you need removed so we can give you the most accurate quote..."></textarea>
-          </div>
-          <div class="form-group">
             <label for="photos">Add Photos for a Faster Estimate (Optional)</label>
             <div class="file-drop-zone" id="fileDropZone">
               <input type="file" id="photos" name="photos" accept="image/*" multiple />
@@ -939,6 +941,11 @@
             <input type="date" id="date" name="date" />
           </div>
           </details>
+          <div class="quote-sms">
+            <input type="checkbox" id="quoteSms" name="sms_consent" value="quote_v1" aria-describedby="smsDetails" />
+            <label for="quoteSms">San Diego Hauling &amp; Demo may also text me about this quote.</label>
+            <small id="smsDetails">One automated text per request. Consent is optional. Message and data rates may apply. Reply STOP to opt out or HELP for help. <a href="/privacy-policy/" target="_blank" rel="noopener">Privacy policy</a> · <a href="/privacy-policy/#quote-texts" target="_blank" rel="noopener">SMS terms</a></small>
+          </div>
           <button type="submit" class="btn btn-primary btn-full" id="submitBtn">
             <span id="btnText">Get My Free Quote</span>
             <span id="btnLoading" class="hidden">Sending...</span>
@@ -947,7 +954,7 @@
           <div class="form-success hidden" id="formSuccess" role="status" aria-live="polite" tabindex="-1">
             <div class="success-icon">&#10003;</div>
             <h3>Quote Request Sent!</h3>
-            <p>We've received your request. We'll text or call you shortly — usually within the hour during business hours (Mon–Sat 8am–7pm).</p>
+            <p>We’ve received your request. Check your email for our reply, including your Promotions or spam folder.</p>
             <p class="form-success-meta">Need an immediate response? <a href="tel:+16198414193">Call (619) 841-4193</a></p>
           </div>
         </form>
