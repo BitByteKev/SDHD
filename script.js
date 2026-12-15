@@ -589,21 +589,30 @@ if (window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference
 
 
 // ---- Active nav link on scroll ----
-const sections = document.querySelectorAll('section[id]');
-const navAnchors = document.querySelectorAll('.nav-links a[href^="#"]');
-
-const sectionObserver = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      const id = entry.target.getAttribute('id');
-      navAnchors.forEach(a => {
-        a.classList.toggle('active', a.getAttribute('href') === `#${id}`);
-      });
-    }
+(function () {
+  const links = new Map();
+  navLinks.querySelectorAll('a[href^="#"]').forEach(link => {
+    const section = document.getElementById(link.hash.slice(1));
+    if (section) links.set(section, link);
   });
-}, { threshold: 0.4 });
+  if (!links.size) return;
 
-sections.forEach(section => sectionObserver.observe(section));
+  // Track a line just below the fixed header, regardless of section height.
+  let observer;
+  function observeSections() {
+    observer?.disconnect();
+    const line = navbar.offsetHeight + 24;
+    observer = new IntersectionObserver(entries => {
+      entries.forEach(({ target, isIntersecting }) => {
+        links.get(target).classList.toggle('active', isIntersecting);
+      });
+    }, { rootMargin: `-${line}px 0px ${line - window.innerHeight}px 0px` });
+    for (const section of links.keys()) observer.observe(section);
+  }
+
+  observeSections();
+  window.addEventListener('resize', observeSections);
+})();
 
 
 // ---- Google Analytics / GTM Event Tracking ----

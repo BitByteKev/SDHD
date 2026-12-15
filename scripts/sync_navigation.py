@@ -8,14 +8,23 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MENU = re.compile(r'(<nav class="nav-links" id="navLinks">).*?(\n      </nav>)', re.S)
+SECTION_LINKS = {
+    "how-it-works": ("How It Works", "Cómo Funciona"),
+    "services": ("Services", "Servicios"),
+}
 
 
-def menu_links(route, has_contact):
+def section_order(homepage):
+    # Each language has its own homepage layout. Fail if a linked section is missing.
+    ids = re.findall(r'<section\b[^>]*\sid="([^"]+)"', homepage.read_text(encoding="utf-8"))
+    return sorted(SECTION_LINKS, key=ids.index)
+
+
+def menu_links(route, has_contact, sections):
     spanish = route == "/es/"
     home = "" if route in ("/", "/es/") else "/"
-    entries = [
-        (home + "#services", "Services", "Servicios", ""),
-        (home + "#how-it-works", "How It Works", "Cómo Funciona", ""),
+    entries = [(home + "#" + section, *SECTION_LINKS[section], "") for section in sections]
+    entries += [
         ("/adu-demolition/", "ADU Demolition", "Demolición de ADU", ""),
         ("/gallery/", "Our Work", "Nuestro trabajo", ""),
         ("/reviews/", "Reviews", "Reseñas", ""),
@@ -43,6 +52,8 @@ def main():
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     stale = []
+    english_sections = section_order(ROOT / "index.html")
+    spanish_sections = section_order(ROOT / "es/index.html")
     for path in sorted(ROOT.rglob("index.html")):
         relative = path.relative_to(ROOT)
         if any(part.startswith(".") for part in relative.parts):
@@ -50,7 +61,8 @@ def main():
         route = "/" + "".join(part + "/" for part in relative.parts[:-1])
         with path.open(encoding="utf-8", newline="") as source:
             original = source.read()
-        links = menu_links(route, 'id="contact"' in original)
+        sections = spanish_sections if route == "/es/" else english_sections
+        links = menu_links(route, 'id="contact"' in original, sections)
         updated, count = MENU.subn(lambda m: m[1] + links + m[2], original)
         if count != 1:
             raise ValueError(f"Expected one main navigation in {relative}, found {count}")
