@@ -4,9 +4,9 @@
   "description": "Static marketing site for San Diego Hauling & Demo.",
   "scripts": {
     "build": "npm run build:css",
-    "build:css": "cleancss -O2 -o styles.min.css styles.css"
+    "build:css": "node -e \"const fs=require('node:fs'),r=new (require('clean-css'))({level:2}).minify(['styles.css']);if(r.errors.length)throw Error(r.errors.join());fs.writeFileSync('styles.min.css',r.styles)\" "
   },
   "devDependencies": {
-    "clean-css-cli": "^5.6.3"
+    "clean-css": "^5.3.3"
   }
 }
