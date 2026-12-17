@@ -219,7 +219,7 @@
           <ul>
             <li>Donaciones a organizaciones locales</li>
             <li>Reciclaje de electrónicos</li>
-            <li>Reciclaje de metales</li>
+            <li>Recolección de metales</li>
             <li>Eliminación responsable</li>
           </ul>
         </div>
@@ -247,6 +247,50 @@
             <li>Respuesta el mismo día disponible</li>
           </ul>
         </a>
+      </div>
+
+      <div class="pickup-services" id="pickup-recycling">
+        <div>
+          <h3>Recolección y reciclaje</h3>
+          <p>Elija un servicio para pedir una cotización gratis. Si tiene varios tipos de artículos, puede incluirlos en la misma solicitud.</p>
+          <div class="pickup-materials" aria-hidden="true">
+            <img src="../assets/junk/fridge.webp" class="material-fridge" alt="" loading="lazy">
+            <img src="../assets/junk/pallet.webp" class="material-pallet" alt="" loading="lazy">
+            <img src="../assets/junk/pipe.webp" class="material-pipe" alt="" loading="lazy">
+          </div>
+        </div>
+        <ul>
+          <li id="pallet-pickup">
+            <a href="#quoteForm" data-service="pallet-pickup">
+              <span><strong>Retiro de tarimas y cajas</strong> Tarimas y cajas de madera para reutilizar o reciclar.</span>
+              <span class="pickup-action"><span>Cotizar</span> <span aria-hidden="true">&rarr;</span></span>
+            </a>
+          </li>
+          <li id="bulk-debris">
+            <a href="#quoteForm" data-service="bulk-debris">
+              <span><strong>Retiro de residuos voluminosos</strong> Montones de empaques, restos de madera y muebles rotos.</span>
+              <span class="pickup-action"><span>Cotizar</span> <span aria-hidden="true">&rarr;</span></span>
+            </a>
+          </li>
+          <li id="metal-pickup">
+            <a href="#quoteForm" data-service="metal-pickup">
+              <span><strong>Recolección de metales</strong> Estantes de acero, marcos de aluminio, tubos de cobre y otra chatarra.</span>
+              <span class="pickup-action"><span>Cotizar</span> <span aria-hidden="true">&rarr;</span></span>
+            </a>
+          </li>
+          <li id="white-goods">
+            <a href="#quoteForm" data-service="white-goods">
+              <span><strong>Reciclaje de línea blanca</strong> Refrigeradores, congeladores, lavadoras y secadoras.</span>
+              <span class="pickup-action"><span>Cotizar</span> <span aria-hidden="true">&rarr;</span></span>
+            </a>
+          </li>
+          <li id="e-waste">
+            <a href="#quoteForm" data-service="e-waste">
+              <span><strong>Reciclaje de electrónicos</strong> Televisores, monitores, computadoras e impresoras.</span>
+              <span class="pickup-action"><span>Cotizar</span> <span aria-hidden="true">&rarr;</span></span>
+            </a>
+          </li>
+        </ul>
       </div>
     </div>
   </section>
@@ -536,7 +580,7 @@
             </div>
           </div>
         </div>
-        <form class="quote-form" id="quoteForm" novalidate>
+        <form class="quote-form" id="quoteForm" tabindex="-1" aria-label="Cotización gratis" novalidate>
           <div class="form-row">
             <div class="form-group">
               <label for="name">Nombre Completo *</label>
@@ -570,6 +614,11 @@
               <option value="cleanout">Limpieza Completa del Hogar</option>
               <option value="yard">Desechos del Jardín</option>
               <option value="office">Oficina y Comercio</option>
+              <option value="pallet-pickup">Retiro de tarimas y cajas</option>
+              <option value="bulk-debris">Retiro de residuos voluminosos</option>
+              <option value="metal-pickup">Recolección de metales</option>
+              <option value="white-goods">Reciclaje de línea blanca</option>
+              <option value="e-waste">Reciclaje de electrónicos</option>
               <option value="other">Otro / Mixto</option>
             </select>
             <span class="form-error" id="serviceError"></span>
@@ -656,6 +705,7 @@
         <h4>Servicios</h4>
         <ul>
           <li><a href="/furniture-removal/">Muebles y Electrodomésticos</a></li>
+          <li><a href="#pickup-recycling">Recolección y reciclaje</a></li>
           <li><a href="/demolition-services/">Escombros de Construcción</a></li>
           <li><a href="/estate-cleanout/">Limpieza del Hogar</a></li>
           <li><a href="/yard-waste-removal/">Desechos del Jardín</a></li>

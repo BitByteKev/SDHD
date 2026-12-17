@@ -791,6 +791,94 @@ body:has(.blog-post-wrap) .navbar::before {
   gap: 24px;
 }
 
+/* Pickup and recycling links open the quote form with a service selected. */
+.pickup-services {
+  display: grid;
+  grid-template-columns: 1fr 1.75fr;
+  align-items: center;
+  gap: clamp(32px, 6vw, 80px);
+  margin-top: clamp(16px, 5vw - 20px, 44px);
+  padding-top: 20px;
+}
+
+.pickup-services { scroll-margin-top: 80px; }
+.pickup-services li, #quoteForm { scroll-margin-top: 100px; }
+.pickup-services h3 {
+  font-size: clamp(1.55rem, 2.5vw, 2rem);
+  line-height: 1.15;
+  margin-bottom: 12px;
+}
+.pickup-services p { color: #514c5d; }
+.pickup-services ul { border-top: 1px solid var(--color-border); }
+.pickup-services li { border-bottom: 1px solid var(--color-border); }
+.pickup-services a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-block: 16px;
+  color: #514c5d;
+  line-height: 1.45;
+  font-size: .95rem;
+}
+.pickup-services strong {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 1.12rem;
+  color: var(--color-text);
+  margin-bottom: 3px;
+}
+.pickup-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.pickup-action [aria-hidden] { font-size: 1.4rem; }
+.pickup-services a:is(:hover, :focus-visible) strong,
+.pickup-services li:target strong { color: var(--color-primary); }
+.service-card a[data-service] {
+  display: inline-block;
+  padding-block: 10px;
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.service-card li a[data-service] { padding: 0; }
+
+.pickup-materials {
+  position: relative;
+  max-width: 350px;
+  aspect-ratio: 1.6;
+  margin: 24px auto 0;
+}
+.pickup-materials img {
+  position: absolute;
+  height: auto;
+  filter: drop-shadow(0 6px 5px #14102126);
+}
+.material-fridge { width: 31%; right: 9%; top: 0; }
+.material-pallet { width: 57%; left: 0; bottom: 4%; }
+.material-pipe { width: 38%; right: 13%; bottom: 0; }
+
+@media (max-width: 800px) {
+  .pickup-services { grid-template-columns: 1fr; gap: 18px; }
+  .pickup-materials { display: none; }
+}
+@media (max-width: 560px) {
+  .pickup-services a { gap: 12px; }
+  .pickup-action span:first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 .service-card {
   background: var(--color-bg);
   border: 1px solid var(--color-border);

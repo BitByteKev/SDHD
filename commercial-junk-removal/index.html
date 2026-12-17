@@ -105,6 +105,46 @@
                         "@type": "Service",
                         "name": "Commercial Equipment Disposal"
                     }
+                },
+                {
+                    "@type": "Offer",
+                    "itemOffered": {
+                        "@type": "Service",
+                        "name": "Pallet & Crate Pickup",
+                        "url": "https://sdhaulinganddemo.com/commercial-junk-removal/#pallet-pickup"
+                    }
+                },
+                {
+                    "@type": "Offer",
+                    "itemOffered": {
+                        "@type": "Service",
+                        "name": "Bulk Debris Removal",
+                        "url": "https://sdhaulinganddemo.com/commercial-junk-removal/#bulk-debris"
+                    }
+                },
+                {
+                    "@type": "Offer",
+                    "itemOffered": {
+                        "@type": "Service",
+                        "name": "Metal Pickup",
+                        "url": "https://sdhaulinganddemo.com/commercial-junk-removal/#metal-pickup"
+                    }
+                },
+                {
+                    "@type": "Offer",
+                    "itemOffered": {
+                        "@type": "Service",
+                        "name": "White Goods Recycling",
+                        "url": "https://sdhaulinganddemo.com/commercial-junk-removal/#white-goods"
+                    }
+                },
+                {
+                    "@type": "Offer",
+                    "itemOffered": {
+                        "@type": "Service",
+                        "name": "E-Waste Recycling",
+                        "url": "https://sdhaulinganddemo.com/commercial-junk-removal/#e-waste"
+                    }
                 }
             ]
         }
@@ -203,7 +243,7 @@
             <h3>Warehouse Cleanouts</h3>
             <ul>
               <li>Industrial shelving &amp; racks</li>
-              <li>Pallets &amp; packaging</li>
+              <li>Wood pallets, crates &amp; packaging</li>
               <li>Machinery &amp; equipment</li>
               <li>Large volume hauls</li>
             </ul>
@@ -219,6 +259,50 @@
             </ul>
             <p><a href="/blog/apartment-cleanouts-san-diego-property-managers/" style="text-decoration:underline">Apartment cleanout checklist for property managers</a></p>
           </div>
+        </div>
+
+        <div class="pickup-services" id="pickup-recycling">
+          <div>
+            <h3>Pickup &amp; Recycling</h3>
+            <p>Choose a service for a free quote. Include your loading dock hours or any gate and elevator restrictions.</p>
+            <div class="pickup-materials" aria-hidden="true">
+              <img src="../assets/junk/fridge.webp" class="material-fridge" alt="" loading="lazy">
+              <img src="../assets/junk/pallet.webp" class="material-pallet" alt="" loading="lazy">
+              <img src="../assets/junk/pipe.webp" class="material-pipe" alt="" loading="lazy">
+            </div>
+          </div>
+          <ul>
+            <li id="pallet-pickup">
+              <a href="#quoteForm" data-service="pallet-pickup">
+                <span><strong>Pallet &amp; Crate Pickup</strong> Tell us how many wood pallets or shipping crates you have and whether they’re stacked or loose.</span>
+                <span class="pickup-action"><span>Get a quote</span> <span aria-hidden="true">&rarr;</span></span>
+              </a>
+            </li>
+            <li id="bulk-debris">
+              <a href="#quoteForm" data-service="bulk-debris">
+                <span><strong>Bulk Debris Removal</strong> We clear piles of packaging, broken fixtures and wood scraps from loading docks and storage areas.</span>
+                <span class="pickup-action"><span>Get a quote</span> <span aria-hidden="true">&rarr;</span></span>
+              </a>
+            </li>
+            <li id="metal-pickup">
+              <a href="#quoteForm" data-service="metal-pickup">
+                <span><strong>Metal Pickup</strong> Tell us the length of the longest piece of pipe or shelving and whether any racks are still assembled.</span>
+                <span class="pickup-action"><span>Get a quote</span> <span aria-hidden="true">&rarr;</span></span>
+              </a>
+            </li>
+            <li id="white-goods">
+              <a href="#quoteForm" data-service="white-goods">
+                <span><strong>White Goods Recycling</strong> List the refrigerators, freezers, washers or dryers in each unit and flag any stairs.</span>
+                <span class="pickup-action"><span>Get a quote</span> <span aria-hidden="true">&rarr;</span></span>
+              </a>
+            </li>
+            <li id="e-waste">
+              <a href="#quoteForm" data-service="e-waste">
+                <span><strong>E-Waste Recycling</strong> Count the computers, monitors, printers and TVs you need picked up for recycling.</span>
+                <span class="pickup-action"><span>Get a quote</span> <span aria-hidden="true">&rarr;</span></span>
+              </a>
+            </li>
+          </ul>
         </div>
       </div>
     </section>
@@ -369,7 +453,7 @@
               </div>
             </div>
           </div>
-          <form class="quote-form" id="quoteForm" novalidate>
+          <form class="quote-form" id="quoteForm" tabindex="-1" aria-label="Free quote" novalidate>
             <div class="form-row">
               <div class="form-group">
                 <label for="name">Full Name *</label>
@@ -402,13 +486,18 @@
                 <option value="construction">Construction Debris</option>
                 <option value="cleanout">Whole-Home / Estate Cleanout</option>
                 <option value="yard">Yard &amp; Green Waste</option>
+                <option value="pallet-pickup">Pallet &amp; Crate Pickup</option>
+                <option value="bulk-debris">Bulk Debris Removal</option>
+                <option value="metal-pickup">Metal Pickup</option>
+                <option value="white-goods">White Goods Recycling</option>
+                <option value="e-waste">E-Waste Recycling</option>
                 <option value="other">Other / Mixed</option>
               </select>
               <span class="form-error" id="serviceError"></span>
             </div>
             <div class="form-group">
               <label for="message">Describe the Project (Optional)</label>
-              <textarea id="message" name="message" rows="3" placeholder="e.g. office move-out cleanout, 2,000 sq ft warehouse, retail store fixtures..."></textarea>
+              <textarea id="message" name="message" rows="3" placeholder="e.g. 20 wood pallets and 3 metal racks at the loading dock, accessible 8 am to noon"></textarea>
             </div>
             <div class="quote-sms">
               <input type="checkbox" id="quoteSms" name="sms_consent" value="quote_v1" aria-describedby="smsDetails" />
@@ -449,6 +538,7 @@
         <h4>Services</h4>
         <ul>
           <li><a href="/furniture-removal/">Furniture &amp; Appliances</a></li>
+          <li><a href="#pickup-recycling">Pickup &amp; Recycling</a></li>
           <li><a href="/demolition-services/">Demolition Services</a></li>
           <li><a href="/estate-cleanout/">Home Cleanouts</a></li>
           <li><a href="/yard-waste-removal/">Yard Waste</a></li>

@@ -213,6 +213,16 @@ const btnLoading = document.getElementById('btnLoading');
 const smsConsent = document.getElementById('quoteSms');
 const spanishQuote = document.documentElement.lang.startsWith('es');
 
+// Service links use the same quote form, including any details already entered.
+document.querySelectorAll('a[data-service][href="#quoteForm"]').forEach(link => {
+  link.addEventListener('click', () => {
+    const service = quoteForm.elements.namedItem('service');
+    service.value = link.dataset.service;
+    service.dispatchEvent(new Event('input', { bubbles: true }));
+    quoteForm.focus({ preventScroll: true });
+  });
+});
+
 const validators = {
   name: (val) => {
     if (!val.trim()) return 'Please enter your full name.';

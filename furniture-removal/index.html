@@ -112,6 +112,22 @@
                         "@type": "Service",
                         "name": "Hot Tub Removal"
                     }
+                },
+                {
+                    "@type": "Offer",
+                    "itemOffered": {
+                        "@type": "Service",
+                        "name": "White Goods Recycling",
+                        "url": "https://sdhaulinganddemo.com/#white-goods"
+                    }
+                },
+                {
+                    "@type": "Offer",
+                    "itemOffered": {
+                        "@type": "Service",
+                        "name": "E-Waste Recycling",
+                        "url": "https://sdhaulinganddemo.com/#e-waste"
+                    }
                 }
             ]
         }
@@ -216,17 +232,19 @@
               <li>Stoves &amp; ovens</li>
               <li>Dishwashers</li>
             </ul>
+            <a href="#quoteForm" data-service="white-goods">Get a White Goods Recycling quote</a>
             <p><a href="/blog/refrigerator-removal-san-diego-guide/" style="text-decoration:underline">How to prepare your refrigerator for pickup</a></p>
           </div>
           <div class="service-card">
             <div class="service-icon">&#128187;</div>
             <h3>Electronics &amp; More</h3>
             <ul>
-              <li>TVs (any size)</li>
+              <li>TVs, computers, monitors &amp; printers</li>
               <li>Exercise equipment</li>
               <li>Hot tubs &amp; spas</li>
               <li>Piano &amp; organ removal</li>
             </ul>
+            <a href="#quoteForm" data-service="e-waste">Get an E-Waste Recycling quote</a>
           </div>
         </div>
       </div>
@@ -381,7 +399,7 @@
               </div>
             </div>
           </div>
-          <form class="quote-form" id="quoteForm" novalidate>
+          <form class="quote-form" id="quoteForm" tabindex="-1" aria-label="Free quote" novalidate>
             <div class="form-row">
               <div class="form-group">
                 <label for="name">Full Name *</label>
@@ -414,6 +432,11 @@
                 <option value="cleanout">Whole-Home / Estate Cleanout</option>
                 <option value="yard">Yard &amp; Green Waste</option>
                 <option value="office">Office &amp; Commercial</option>
+                <option value="pallet-pickup">Pallet &amp; Crate Pickup</option>
+                <option value="bulk-debris">Bulk Debris Removal</option>
+                <option value="metal-pickup">Metal Pickup</option>
+                <option value="white-goods">White Goods Recycling</option>
+                <option value="e-waste">E-Waste Recycling</option>
                 <option value="other">Other / Mixed</option>
               </select>
               <span class="form-error" id="serviceError"></span>
@@ -461,6 +484,7 @@
         <h4>Services</h4>
         <ul>
           <li><a href="/furniture-removal/">Furniture &amp; Appliances</a></li>
+          <li><a href="/#pickup-recycling">Pickup &amp; Recycling</a></li>
           <li><a href="/demolition-services/">Demolition Services</a></li>
           <li><a href="/estate-cleanout/">Home Cleanouts</a></li>
           <li><a href="/yard-waste-removal/">Yard Waste</a></li>
