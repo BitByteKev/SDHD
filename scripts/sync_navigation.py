@@ -25,7 +25,7 @@ def menu_links(route, has_contact, sections):
     home = "" if route in ("/", "/es/") else "/"
     entries = [(home + "#" + section, *SECTION_LINKS[section], "") for section in sections]
     entries += [
-        ("/adu-demolition/", "ADU Demolition", "Demolición de ADU", ""),
+        ("/demolition-services/", "General Demolition", "Demolición general", ""),
         ("/gallery/", "Our Work", "Nuestro trabajo", ""),
         ("/reviews/", "Reviews", "Reseñas", ""),
         ("/blog/", "Blog", "Blog", ""),
