@@ -210,6 +210,46 @@ const submitBtn = document.getElementById('submitBtn');
 const btnText = document.getElementById('btnText');
 const btnLoading = document.getElementById('btnLoading');
 
+// ---- Quote form spam protection ----
+// The form posts straight from the browser to Formspree, so bot checks run here before
+// anything is sent. Blocked submissions get the normal success screen (so bots don't retry)
+// and never reach Formspree, which keeps them out of the inbox and off the monthly quota.
+const quoteFormLoadedAt = Date.now();
+const MIN_HUMAN_FILL_MS = 3000;
+let quoteHoneypot = null;
+if (quoteForm) {
+  // Hidden field humans never see. Bots that fill every input fill this one too.
+  // The name is deliberately meaningless so browser autofill leaves it alone.
+  const trap = document.createElement('div');
+  trap.setAttribute('aria-hidden', 'true');
+  trap.style.cssText = 'position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;';
+  trap.innerHTML = '<label for="hp_field_7">Leave this field empty</label>' +
+    '<input type="text" id="hp_field_7" name="hp_field_7" tabindex="-1" autocomplete="off" />';
+  quoteForm.prepend(trap);
+  quoteHoneypot = trap.querySelector('input');
+}
+
+function getSpamReason(name, message) {
+  if (quoteHoneypot && quoteHoneypot.value.trim()) return 'honeypot';
+  if (Date.now() - quoteFormLoadedAt < MIN_HUMAN_FILL_MS) return 'too_fast';
+  if (/https?:\/\/|www\.|\[url|<a\s/i.test(name)) return 'link_in_name';
+  if ((message.match(/https?:\/\/|www\./gi) || []).length >= 2) return 'links_in_message';
+  return '';
+}
+
+function showQuoteSuccess() {
+  // Replace the form with the success state so it's unmissable
+  quoteForm.querySelectorAll(':scope > *:not(#formSuccess)').forEach(el => {
+    el.classList.add('hidden');
+  });
+  formSuccess.classList.remove('hidden');
+  // Scroll the success message into view and move focus for screen readers
+  requestAnimationFrame(() => {
+    formSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    try { formSuccess.focus({ preventScroll: true }); } catch (_) {}
+  });
+}
+
 const validators = {
   name: (val) => {
     if (!val.trim()) return 'Please enter your full name.';
@@ -417,6 +457,16 @@ if (quoteForm) quoteForm.addEventListener('submit', async (e) => {
     return;
   }
 
+  const spamReason = getSpamReason(
+    document.getElementById('name').value,
+    document.getElementById('message')?.value || ''
+  );
+  if (spamReason) {
+    showQuoteSuccess();
+    trackEvent('quote_form_spam_blocked', { event_category: 'lead', event_label: spamReason });
+    return;
+  }
+
   submitBtn.disabled = true;
   btnText.classList.add('hidden');
   btnLoading.classList.remove('hidden');
@@ -455,16 +505,7 @@ if (quoteForm) quoteForm.addEventListener('submit', async (e) => {
       throw new Error(data.error || 'Submission failed');
     }
 
-    // Replace the form with the success state so it's unmissable
-    quoteForm.querySelectorAll(':scope > *:not(#formSuccess)').forEach(el => {
-      el.classList.add('hidden');
-    });
-    formSuccess.classList.remove('hidden');
-    // Scroll the success message into view and move focus for screen readers
-    requestAnimationFrame(() => {
-      formSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      try { formSuccess.focus({ preventScroll: true }); } catch (_) {}
-    });
+    showQuoteSuccess();
     trackEvent('quote_form_submit', {
       event_category: 'lead',
       event_label: document.getElementById('service')?.value || '',
