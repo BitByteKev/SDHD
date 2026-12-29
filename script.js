@@ -632,6 +632,15 @@ function trackEvent(eventName, params) {
   }
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push(Object.assign({ event: eventName }, params));
+  // Send only the action name. GA labels can include SMS text or a phone number.
+  try {
+    if (typeof window.fbq === 'function' &&
+        ["get_quote_click","phone_call","sms_click","quote_form_submit"].includes(eventName)) {
+      window.fbq('trackSingleCustom', '2242957223312089', eventName);
+    }
+  } catch {
+    // A blocked pixel must not disrupt the quote success flow.
+  }
 }
 
 // Phone call clicks
