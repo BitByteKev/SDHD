@@ -77,7 +77,7 @@
       loadCargo(art, items, i => still ? 4 : (t - i * .085) / .235);
       if (result.inert !== (reveal < .99)) result.inert = reveal < .99;
       if (!manual) compare(still ? 52 : 78 - 48 * smooth(interval(t, .82, 1)));
-      const label = t < .48 ? 'Scroll to load the truck' : t < .84 ? 'See the cleanup' : 'How it works';
+      const label = t < .48 ? 'Scroll to load the truck' : t < .84 ? 'See the cleanup' : 'See pickup steps';
       if (cue.lastElementChild.textContent !== label) cue.lastElementChild.textContent = label;
     }
 
