@@ -5,7 +5,7 @@
   <!-- ================== TIER 1: HOMEPAGE ================== -->
   <url>
     <loc>https://sdhaulinganddemo.com/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://sdhaulinganddemo.com/" />
@@ -26,21 +26,21 @@
   <!-- ================== TIER 2: SERVICE HUB PAGES (sitelink candidates) ================== -->
   <url>
     <loc>https://sdhaulinganddemo.com/furniture-removal/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
 
   <url>
     <loc>https://sdhaulinganddemo.com/demolition-services/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
 
   <url>
     <loc>https://sdhaulinganddemo.com/estate-cleanout/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -54,14 +54,14 @@
 
   <url>
     <loc>https://sdhaulinganddemo.com/commercial-junk-removal/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
 
   <url>
     <loc>https://sdhaulinganddemo.com/graffiti-removal/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -83,71 +83,113 @@
 
   <url>
     <loc>https://sdhaulinganddemo.com/gallery/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
     <loc>https://sdhaulinganddemo.com/blog/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <!-- ================== TIER 4: BLOG POSTS ================== -->
   <url>
+    <loc>https://sdhaulinganddemo.com/blog/apartment-cleanout-cost-san-diego/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://sdhaulinganddemo.com/blog/construction-debris-removal-cost-san-diego/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://sdhaulinganddemo.com/blog/garage-cleanout-cost-san-diego/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://sdhaulinganddemo.com/blog/junk-removal-vs-dumpster-rental-san-diego/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://sdhaulinganddemo.com/blog/same-day-junk-removal-san-diego/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://sdhaulinganddemo.com/blog/warehouse-cleanout-san-diego/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
     <loc>https://sdhaulinganddemo.com/blog/apartment-cleanouts-san-diego-property-managers/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 
   <url>
     <loc>https://sdhaulinganddemo.com/blog/refrigerator-removal-san-diego-guide/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 
   <url>
     <loc>https://sdhaulinganddemo.com/blog/furniture-appliance-removal-guide-san-diego/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 
   <url>
     <loc>https://sdhaulinganddemo.com/blog/garage-demolition-san-diego-adu/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 
   <url>
     <loc>https://sdhaulinganddemo.com/blog/adu-site-prep-checklist-san-diego/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 
   <url>
     <loc>https://sdhaulinganddemo.com/blog/how-to-choose-junk-removal-san-diego/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 
   <url>
     <loc>https://sdhaulinganddemo.com/blog/how-much-does-junk-removal-cost-san-diego/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 
   <url>
     <loc>https://sdhaulinganddemo.com/blog/what-can-junk-removal-companies-take/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -155,7 +197,7 @@
   <!-- ================== TIER 5: HIGH-VALUE CITY PAGES ================== -->
   <url>
     <loc>https://sdhaulinganddemo.com/junk-removal-san-diego/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -169,21 +211,21 @@
 
   <url>
     <loc>https://sdhaulinganddemo.com/junk-removal-el-cajon/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
     <loc>https://sdhaulinganddemo.com/junk-removal-escondido/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
     <loc>https://sdhaulinganddemo.com/junk-removal-oceanside/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -198,7 +240,7 @@
   <!-- ================== TIER 6: SECONDARY CITY PAGES ================== -->
   <url>
     <loc>https://sdhaulinganddemo.com/junk-removal-la-mesa/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -219,42 +261,42 @@
 
   <url>
     <loc>https://sdhaulinganddemo.com/junk-removal-bonita/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
     <loc>https://sdhaulinganddemo.com/junk-removal-coronado/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
     <loc>https://sdhaulinganddemo.com/junk-removal-del-mar/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
     <loc>https://sdhaulinganddemo.com/junk-removal-encinitas/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
     <loc>https://sdhaulinganddemo.com/junk-removal-fallbrook/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
     <loc>https://sdhaulinganddemo.com/junk-removal-imperial-beach/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -275,7 +317,7 @@
 
   <url>
     <loc>https://sdhaulinganddemo.com/junk-removal-lemon-grove/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -289,14 +331,14 @@
 
   <url>
     <loc>https://sdhaulinganddemo.com/junk-removal-ramona/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
     <loc>https://sdhaulinganddemo.com/junk-removal-rancho-santa-fe/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -310,14 +352,14 @@
 
   <url>
     <loc>https://sdhaulinganddemo.com/junk-removal-santee/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
     <loc>https://sdhaulinganddemo.com/junk-removal-solana-beach/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -339,7 +381,7 @@
   <!-- ================== TIER 7: LEGAL ================== -->
   <url>
     <loc>https://sdhaulinganddemo.com/privacy-policy/</loc>
-    <lastmod>2026-05-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
